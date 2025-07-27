@@ -1,0 +1,29 @@
+<view class="welcome-container">
+  <view class="welcome-header">
+    <image class="welcome-hero-img" src="/images/首页图.png" mode="widthFix" />
+    <view class="welcome-title">欢迎使用宝宝辅食助手</view>
+  </view>
+  <view class="welcome-card">
+    <input class="input" placeholder="宝宝昵称" value="{{nickname}}" bindinput="onInputNickname"/>
+    <view class="input-group row-flex picker-group">
+      <picker mode="date" class="input picker-date" value="{{birthday}}" bindchange="onBirthdayChange">
+        <view class="picker-date-inner">
+          <text class="picker-label">选择宝宝生日</text>
+          <text wx:if="{{birthday}}" class="picker-date-value">{{birthday}}</text>
+        </view>
+      </picker>
+    </view>
+    <view class="input-group row-flex gender-group">
+      <text class="picker-label">选择性别</text>
+      <radio-group class="gender-radio-group-inline" bindchange="onGenderChange">
+        <label class="gender-radio">
+          <radio value="male" checked="{{gender==='male'}}" /> 男
+        </label>
+        <label class="gender-radio">
+          <radio value="female" checked="{{gender==='female'}}" /> 女
+        </label>
+      </radio-group>
+    </view>
+    <button class="btn-next" bindtap="onNext">下一步</button>
+  </view>
+</view> 

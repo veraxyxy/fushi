@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "记录食物",
+  "usingComponents": {
+    "tab-bar": "/components/tab-bar/tab-bar"
+  }
+} 

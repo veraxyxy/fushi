@@ -1,0 +1,7 @@
+<view class="container">
+  <view class="card-title">今日尝试食物</view>
+  <view class="plan-card">
+    <text>{{food}}</text>
+  </view>
+  <button class="btn-next" bindtap="onNext">下一步</button>
+</view> 

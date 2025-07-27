@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>排敏计划页</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="status-bar"></div>
+  <div class="main-content">
+    <div class="page-title">排敏计划</div>
+    <div class="plan-section">
+      <div class="plan-label">是否已开始辅食：</div>
+      <div class="btn-group">
+        <button class="btn-ios">是</button>
+        <button class="btn-ios">否</button>
+      </div>
+    </div>
+    <div class="plan-section">
+      <div class="plan-label">已尝试食物：</div>
+      <button class="btn-secondary"><i data-lucide="plus"></i> 选择食物</button>
+    </div>
+    <div class="plan-section">
+      <div class="plan-label">食物反应记录：</div>
+      <div class="btn-group">
+        <button class="btn-ios">过敏</button>
+        <button class="btn-ios">喜欢</button>
+        <button class="btn-ios">不喜欢</button>
+      </div>
+    </div>
+    <div class="plan-card">
+      <i data-lucide="list-check"></i>
+      <span>新的排敏计划将展示在这里</span>
+    </div>
+    <button class="btn-primary" style="margin-top:32px;">下一步</button>
+  </div>
+  <div class="bottom-mask"></div>
+  <script src="https://unpkg.com/lucide-static@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html> 

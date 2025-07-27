@@ -1,0 +1,26 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/welcome/welcome",
+    "pages/tried/tried",
+    "pages/plan/plan",
+    "pages/today/today",
+    "pages/week/week",
+    "pages/record/record",
+    "pages/taste/taste",
+    "pages/card/card",
+    "pages/list/list",
+    "pages/index/index",
+    "pages/calendar/calendar",
+    "pages/food1/food1",
+    "pages/setting/setting"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom"
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,41 @@
+<view class="container">
+  <view class="title">排敏清单</view>
+  <scroll-view scroll-y style="height: 70vh;">
+    <view class="plan-list">
+      <!-- 历史记录折叠 -->
+      <block wx:if="{{historyList.length > 0}}">
+        <block wx:if="{{!showAllHistory && historyList.length > 5}}">
+          <block wx:for="{{historyList.slice(0,5)}}" wx:key="date">
+            <view class="plan-item history">
+              {{item.date}} {{item.food}} <text class="reaction">{{item.reaction}}</text>
+            </view>
+          </block>
+          <view class="history-toggle" bindtap="onShowAllHistory">展开全部历史（{{historyList.length}}条）</view>
+        </block>
+        <block wx:elif="{{showAllHistory}}">
+          <block wx:for="{{historyList}}" wx:key="date">
+            <view class="plan-item history">
+              {{item.date}} {{item.food}} <text class="reaction">{{item.reaction}}</text>
+            </view>
+          </block>
+          <view class="history-toggle" bindtap="onHideAllHistory">收起历史</view>
+        </block>
+        <block wx:else>
+          <block wx:for="{{historyList}}" wx:key="date">
+            <view class="plan-item history">
+              {{item.date}} {{item.food}} <text class="reaction">{{item.reaction}}</text>
+            </view>
+          </block>
+        </block>
+      </block>
+      <!-- 正常排敏计划 -->
+      <block wx:for="{{planList}}" wx:key="date">
+        <view class="plan-item {{item.color}} {{item.date === todayDate ? 'current' : ''}}">
+          {{item.date}} {{item.food}}
+        </view>
+      </block>
+    </view>
+  </scroll-view>
+  <tab-bar />
+  <button class="btn-float" bindtap="onBack">返回</button>
+</view> 

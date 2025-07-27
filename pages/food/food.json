@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "食物库",
+  "usingComponents": {
+    "tab-bar": "/components/tab-bar/tab-bar"
+  }
+} 

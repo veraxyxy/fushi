@@ -1,0 +1,19 @@
+<view class="tab-bar-custom">
+  <view class="tab-item" data-url="/pages/home/home" bindtap="onTab">
+    <text class="tab-icon">首页</text>
+  </view>
+  <view class="tab-item" data-url="/pages/calendar/calendar" bindtap="onTab">
+    <text class="tab-icon">排敏日历</text>
+  </view>
+  <view class="tab-item tab-plus" bindtap="onPlus">
+    <view class="plus-circle">
+      <text class="plus-icon">+</text>
+    </view>
+  </view>
+  <view class="tab-item" data-url="/pages/week/week" bindtap="onTab">
+    <text class="tab-icon">每周食谱</text>
+  </view>
+  <view class="tab-item" data-url="/pages/food1/food1" bindtap="onTab">
+    <text class="tab-icon">食物库</text>
+  </view>
+</view> 

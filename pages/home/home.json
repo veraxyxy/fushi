@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "宝宝辅食助手",
+  "usingComponents": {
+    "tab-bar": "/components/tab-bar/tab-bar"
+  }
+} 

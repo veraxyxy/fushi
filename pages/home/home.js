@@ -1,0 +1,128 @@
+// 引入 week 页菜单生成逻辑
+const { generateWeekMenu } = require('../../utils/weekUtil.js');
+
+function getTodayCalendarFood() {
+  try {
+    const { getCurrentPlanFoods } = require('../../utils/weekUtil.js');
+    const planFoods = getCurrentPlanFoods();
+    const today = new Date();
+    const planStartStr = wx.getStorageSync('planStart');
+    const planStart = planStartStr ? new Date(planStartStr) : today;
+    planStart.setHours(0,0,0,0);
+    const todayOffset = Math.floor((today - planStart) / (1000 * 60 * 60 * 24));
+    
+    if (planFoods && planFoods[todayOffset] && planFoods[todayOffset].food) {
+      return planFoods[todayOffset].food;
+    }
+  } catch(e) {
+    console.error('获取今日食物失败:', e);
+  }
+  return '';
+}
+
+function getAllergyFoods() {
+  const triedFoods = wx.getStorageSync('triedFoods') || [];
+  const foodReactions = wx.getStorageSync('foodReactions') || {};
+  return triedFoods.filter(f => foodReactions[f] === '过敏');
+}
+
+Page({
+  data: {
+    babyName: '',
+    babyMonth: 0,
+    babyDay: 0,
+    gender: 'male',
+    avatarUrl: '/男宝宝.png',
+    meals: [
+      { name: '早餐', foods: [ { food: '米粉', isNew: false } ] },
+      { name: '午餐', foods: [ { food: '胡萝卜泥', isNew: true } ] },
+      { name: '加餐', foods: [ { food: '苹果泥', isNew: false } ] }
+    ],
+    todayFood: '',
+    allergyFoods: [],
+    showAllergyModal: false,
+    selectedAllergyFood: '',
+    todayMenu: null, // 今日食谱
+  },
+  onLoad() {
+    const babyName = wx.getStorageSync('babyName') || '宝宝';
+    const birthday = wx.getStorageSync('birthday');
+    const gender = wx.getStorageSync('gender') || 'male';
+    let babyMonth = 0, babyDay = 0;
+    if (birthday) {
+      const birth = new Date(birthday);
+      const now = new Date();
+      let months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
+      let days = now.getDate() - birth.getDate();
+      if (days < 0) {
+        months--;
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+      babyMonth = months;
+      babyDay = days;
+    }
+    const avatarUrl = gender === 'female' ? '/女宝宝.png' : '/男宝宝.png';
+    this.setData({ babyName, babyMonth, babyDay, gender, avatarUrl });
+    // 今日尝试食物直接用calendar
+    this.setData({ todayFood: getTodayCalendarFood() });
+    // 获取当前过敏食物
+    this.setData({ allergyFoods: getAllergyFoods() });
+    // 获取今日食谱（weekMenu的今天）并高亮新食物
+    if (generateWeekMenu) {
+      const weekMenu = generateWeekMenu();
+      const planStartStr = wx.getStorageSync('planStart');
+      const planStart = planStartStr ? new Date(planStartStr) : new Date();
+      planStart.setHours(0,0,0,0);
+      const today = new Date();
+      today.setHours(0,0,0,0);
+      const todayOffset = Math.floor((today - planStart) / (1000*60*60*24));
+      const todayMenu = weekMenu[todayOffset] || null;
+      const todayFood = this.data.todayFood || getTodayCalendarFood();
+      // 标记新食物高亮
+      if (todayMenu) {
+        ['breakfast','lunch','dinner','snack','snack2'].forEach(meal => {
+          if (todayMenu[meal]) {
+            // 可能是组合菜（如“米粉+鸡蛋”），高亮包含新食物的部分
+            if (todayMenu[meal].split('+').includes(todayFood)) {
+              todayMenu[meal+'_isNew'] = true;
+            } else {
+              todayMenu[meal+'_isNew'] = false;
+            }
+          }
+        });
+      }
+      this.setData({ todayMenu });
+    }
+  },
+  onAllergyFoodTap(e) {
+    const food = e.currentTarget.dataset.food;
+    this.setData({ showAllergyModal: true, selectedAllergyFood: food });
+  },
+  onCancelAllergyModal() {
+    this.setData({ showAllergyModal: false, selectedAllergyFood: '' });
+  },
+  onConfirmAllergyModal() {
+    const food = this.data.selectedAllergyFood;
+    // 取消过敏状态
+    const foodReactions = wx.getStorageSync('foodReactions') || {};
+    if (foodReactions[food] === '过敏') {
+      delete foodReactions[food];
+      wx.setStorageSync('foodReactions', foodReactions);
+    }
+    // 刷新过敏食物列表
+    this.setData({ allergyFoods: getAllergyFoods(), showAllergyModal: false, selectedAllergyFood: '' });
+  },
+  onRecord() {
+    wx.navigateTo({ url: '/pages/plan/plan' });
+  },
+  onGenerate() {
+    wx.navigateTo({ url: '/pages/today/today' });
+  },
+  onCalendar() {
+    wx.navigateTo({ url: '/pages/calendar/calendar' });
+  },
+  onSettingTap() {
+    wx.navigateTo({ url: '/pages/setting/setting' });
+  }
+}); 

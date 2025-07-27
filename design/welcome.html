@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>欢迎页</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="status-bar"></div>
+  <div class="main-content">
+    <div class="hero-img-wrap">
+      <img src="baby-hero.jpg" alt="宝宝吃辅食" class="hero-img" />
+    </div>
+    <div class="logo-area">
+      <i data-lucide="baby" class="logo-icon"></i>
+      <div class="app-title">宝宝辅食助手</div>
+    </div>
+    <form class="form-area">
+      <div class="input-group">
+        <i data-lucide="user" class="input-icon"></i>
+        <input type="text" placeholder="宝宝昵称" class="input" />
+      </div>
+      <div class="input-group">
+        <i data-lucide="calendar" class="input-icon"></i>
+        <input type="date" class="input" />
+      </div>
+      <div class="input-group">
+        <i data-lucide="calendar-clock" class="input-icon"></i>
+        <input type="date" class="input" placeholder="预产期（可选）" />
+      </div>
+      <button type="button" class="btn-primary">下一步</button>
+    </form>
+  </div>
+  <div class="bottom-mask"></div>
+  <script src="https://unpkg.com/lucide-static@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html> 

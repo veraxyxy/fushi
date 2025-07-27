@@ -1,0 +1,58 @@
+<view class="container">
+  <view class="page-title">设置</view>
+  
+  <view class="card card-large">
+    <view class="setting-section">
+      <view class="section-title">宝宝信息</view>
+      <view class="setting-item">
+        <text class="setting-label">宝宝昵称</text>
+        <input class="setting-input" value="{{babyName}}" placeholder="请输入宝宝昵称" bindinput="onNameChange" />
+      </view>
+      <view class="setting-item">
+        <text class="setting-label">宝宝生日</text>
+        <picker mode="date" value="{{birthday}}" bindchange="onBirthdayChange">
+          <view class="setting-picker">{{birthday || '请选择生日'}}</view>
+        </picker>
+      </view>
+      <view class="setting-item">
+        <text class="setting-label">宝宝性别</text>
+        <radio-group class="gender-group" bindchange="onGenderChange">
+          <label class="gender-label">
+            <radio value="male" checked="{{gender === 'male'}}" />
+            <text>男宝宝</text>
+          </label>
+          <label class="gender-label">
+            <radio value="female" checked="{{gender === 'female'}}" />
+            <text>女宝宝</text>
+          </label>
+        </radio-group>
+      </view>
+    </view>
+    
+    <view class="setting-section">
+      <view class="section-title">排敏计划</view>
+      <view class="setting-item">
+        <text class="setting-label">计划开始日期</text>
+        <picker mode="date" value="{{planStart}}" bindchange="onPlanStartChange">
+          <view class="setting-picker">{{planStart || '请选择开始日期'}}</view>
+        </picker>
+      </view>
+    </view>
+  </view>
+  
+  <view class="card card-large">
+    <view class="setting-section">
+      <view class="section-title">数据管理</view>
+      <view class="setting-item">
+        <text class="setting-label">清除所有数据</text>
+        <button class="btn-danger" bindtap="onClearData">清除数据</button>
+      </view>
+    </view>
+  </view>
+  
+  <view class="save-btn-container">
+    <button class="btn-primary save-btn" bindtap="onSave">保存设置</button>
+  </view>
+  
+  <tab-bar />
+</view> 

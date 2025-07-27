@@ -1,0 +1,99 @@
+.container {
+  min-height: 100vh;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 32rpx;
+}
+.title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #333;
+  margin: 40rpx 0 24rpx 0;
+  text-align: center;
+}
+.main-food-area {
+  width: 100%;
+  background: #fffbe6;
+  border-radius: 24rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 4rpx 24rpx #ffe0b2aa;
+  padding: 32rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.main-food-label {
+  font-size: 32rpx;
+  color: #388e3c;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+}
+.main-food-value {
+  font-size: 36rpx;
+  color: #d32f2f;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+}
+.change-btn {
+  background: #fff;
+  color: #388e3c;
+  border: 2rpx solid #388e3c;
+  border-radius: 20rpx;
+  font-size: 28rpx;
+  margin-left: 18rpx;
+  margin-top: 8rpx;
+}
+.other-foods-area {
+  width: 100%;
+  background: #e8f5e9;
+  border-radius: 20rpx;
+  padding: 24rpx 18rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 4rpx 24rpx #c8e6c9aa;
+}
+.other-foods-label {
+  font-size: 30rpx;
+  color: #388e3c;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+}
+.other-food-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+.other-food-name {
+  font-size: 32rpx;
+  color: #222;
+  font-weight: 500;
+}
+.bottom-btns {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 40rpx;
+  gap: 32rpx;
+}
+.save-btn, .week-btn {
+  background: #4caf50;
+  color: #fff;
+  border-radius: 32rpx;
+  font-size: 36rpx;
+  flex: 1;
+}
+.week-btn {
+  background: #ffb366;
+  margin-left: 24rpx;
+}
+.back-btn {
+  background: #4caf50;
+  color: #fff;
+  border-radius: 32rpx;
+  font-size: 36rpx;
+  margin: 40rpx auto 0 auto;
+  width: 60vw;
+  max-width: 320rpx;
+  display: block;
+} 

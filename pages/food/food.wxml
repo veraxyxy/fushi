@@ -1,0 +1,39 @@
+<view style="font-size:20rpx;color:#bbb;word-break:break-all;">{{ JSON.stringify(groupedFoods) }}</view>
+<view class="food-container">
+  <!-- 分类标签栏 -->
+  <scroll-view class="category-tabs" scroll-x>
+    <block wx:for="{{categories}}" wx:key="cat">
+      <view class="category-tab {{currentCategory === cat ? 'active' : ''}}" bindtap="onCategoryTap" data-cat="{{cat}}">
+        <text class="{{currentCategory === cat ? 'active-text' : 'normal-text'}}">{{cat}}</text>
+      </view>
+    </block>
+  </scroll-view>
+
+  <!-- 食物列表 -->
+  <scroll-view class="food-list" scroll-y>
+    <block wx:if="{{groupedFoodsKeys.length > 0}}">
+      <block wx:for="{{groupedFoodsKeys}}" wx:key="subcat">
+        <view class="subcategory">{{subcat}}</view>
+        <block wx:for="{{groupedFoods[subcat]}}" wx:key="name">
+          <view class="food-item-card {{item.status}}">
+            <view class="food-card-header">
+              <text class="food-name">{{item.name}}</text>
+              <text class="food-status" wx:if="{{item.status === 'tried'}}">已排敏<text wx:if="{{item.last_tried}}">（{{item.last_tried}}）</text></text>
+              <text class="food-status allergy" wx:if="{{item.status === 'allergy'}}">过敏<text wx:if="{{item.last_tried}}">（{{item.last_tried}}）</text></text>
+              <text class="food-status untried" wx:if="{{item.status === 'untried'}}">未尝试</text>
+            </view>
+          </view>
+        </block>
+      </block>
+    </block>
+    <block wx:if="{{groupedFoodsKeys.length === 0}}">
+      <view class="empty-tip">暂无食物</view>
+    </block>
+    <view class="footer"></view>
+  </scroll-view>
+
+  <!-- 新增食物按钮 -->
+  <button class="add-button" bindtap="onAddFood">+ 新增食物</button>
+  <view class="tab-bar-space"></view>
+  <tab-bar />
+</view> 

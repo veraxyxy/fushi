@@ -1,0 +1,34 @@
+.container {
+  min-height: 100vh;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 32rpx;
+}
+.card-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #388e3c;
+  margin: 64rpx 0 24rpx 0;
+  text-align: center;
+}
+.plan-card {
+  margin: 0 0 40rpx 0;
+  background: #e8f5e9;
+  border-radius: 20rpx;
+  padding: 48rpx 32rpx;
+  font-size: 32rpx;
+  color: #388e3c;
+  text-align: center;
+  box-shadow: 0 4rpx 24rpx #c8e6c9aa;
+}
+.btn-next {
+  background: #4caf50;
+  color: #fff;
+  border-radius: 32rpx;
+  font-size: 36rpx;
+  margin: 60rpx auto 0 auto;
+  width: 80vw;
+  max-width: 400rpx;
+} 

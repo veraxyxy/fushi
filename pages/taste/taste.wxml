@@ -1,0 +1,11 @@
+<view class="container">
+  <view class="title">尝鲜计划</view>
+  <view style="height: 80rpx;"></view>
+  <view class="today-suggest">今日建议尝试：<text class="today-food">{{todayFood}}</text></view>
+  <view class="btn-group">
+    <button class="btn-main" bindtap="onAccept">好的</button>
+    <button class="btn-main" bindtap="onChange">换一个</button>
+    <button class="btn-main" bindtap="onList">排敏清单</button>
+    <button class="btn-main" bindtap="onToday">查看今日菜单</button>
+  </view>
+</view> 

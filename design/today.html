@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>当日餐单页</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="status-bar"></div>
+  <div class="main-content">
+    <div class="page-title">今日推荐餐单</div>
+    <div class="menu-list">
+      <div class="menu-card">
+        <i data-lucide="beef"></i>
+        <span>牛肉</span>
+        <span class="menu-type">蛋白质</span>
+        <button class="btn-secondary">替换</button>
+      </div>
+      <div class="menu-card">
+        <i data-lucide="leaf"></i>
+        <span>菠菜</span>
+        <span class="menu-type">蔬菜</span>
+        <button class="btn-secondary">替换</button>
+      </div>
+      <div class="menu-card">
+        <i data-lucide="apple"></i>
+        <span>苹果</span>
+        <span class="menu-type">水果</span>
+        <button class="btn-secondary">替换</button>
+      </div>
+      <button class="btn-secondary" style="margin-top:16px;"><i data-lucide="plus"></i> 新增食物</button>
+    </div>
+    <button class="btn-primary" style="margin-top:32px;">确认餐单</button>
+  </div>
+  <div class="bottom-mask"></div>
+  <script src="https://unpkg.com/lucide-static@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html> 

@@ -1,0 +1,9 @@
+<view class="tried-container">
+  <view class="card card-large">
+    <view class="card-title">是否已经尝试过辅食？</view>
+    <view class="tried-btn-group">
+      <button class="btn-primary tried-btn" bindtap="onSelect" data-value="true">是</button>
+      <button class="btn-black tried-btn" bindtap="onSelect" data-value="false">否</button>
+    </view>
+  </view>
+</view> 

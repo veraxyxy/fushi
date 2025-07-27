@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "排敏日历",
+  "usingComponents": {
+    "tab-bar": "/components/tab-bar/tab-bar"
+  }
+} 

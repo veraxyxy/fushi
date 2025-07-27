@@ -1,0 +1,63 @@
+.container {
+  min-height: 100vh;
+  background: #fff;
+  padding: 0 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #388e3c;
+  margin: 96rpx 0 0 0;
+  text-align: center;
+}
+.plan-list {
+  width: 100%;
+  margin-top: 16rpx;
+}
+.plan-item {
+  background: #f6fff6;
+  border-radius: 18rpx;
+  box-shadow: 0 2rpx 8rpx #b2f2bb44;
+  padding: 24rpx 32rpx;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 18rpx;
+}
+.today-suggest {
+  font-size: 30rpx;
+  color: #388e3c;
+  margin-bottom: 18rpx;
+  text-align: center;
+}
+.today-food {
+  font-weight: 700;
+  color: #d32f2f;
+  font-size: 32rpx;
+}
+.btn-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 28rpx;
+  margin-top: 32rpx;
+}
+.btn-main {
+  background: #4caf50;
+  color: #fff;
+  border-radius: 24rpx;
+  font-size: 32rpx;
+  padding: 18rpx 32rpx;
+  border: none;
+  margin: 0;
+  min-width: 120rpx;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx #b2f2bb44;
+  transition: all 0.2s;
+}
+.btn-main:active {
+  opacity: 0.7;
+} 

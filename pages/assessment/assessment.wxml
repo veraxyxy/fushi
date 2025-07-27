@@ -1,0 +1,20 @@
+<view class="container">
+  <view class="title-space"></view>
+  <view class="title">辅食信号评估</view>
+  <view class="question-list">
+    <block wx:for="{{questions}}" wx:key="index">
+      <view class="question-item">
+        <text>{{item.q}}</text>
+        <view class="option-group">
+          <button class="option-btn {{item.selected === '是' ? 'selected' : ''}}" 
+            data-qindex="{{index}}" data-opt="是" 
+            bindtap="onSelectOption">是</button>
+          <button class="option-btn {{item.selected === '否' ? 'selected' : ''}}" 
+            data-qindex="{{index}}" data-opt="否" 
+            bindtap="onSelectOption">否</button>
+        </view>
+      </view>
+    </block>
+  </view>
+  <button class="btn-finish" bindtap="onNext">完成评估</button>
+</view> 

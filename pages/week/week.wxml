@@ -1,0 +1,67 @@
+<view class="week-container">
+  <view class="week-title">本周食谱</view>
+
+  <scroll-view class="week-menu-list" scroll-y show-scrollbar="true">
+    <view class="week-cards-container">
+      <block wx:for="{{weekMenu}}" wx:key="day">
+        <view class="week-menu-card {{(index === 0 || index === 3 || index === 4) ? 'card-green' : 'card-white'}}">
+          <view class="week-menu-header">{{item.day}} {{item.date}}</view>
+          <view class="week-menu-row">早餐：{{item.breakfast || '-'}} </view>
+          <view class="week-menu-row" wx:if="{{item.lunch}}">午餐：{{item.lunch}}</view>
+          <view class="week-menu-row" wx:if="{{item.dinner}}">晚餐：{{item.dinner}}</view>
+          <view class="week-menu-row" wx:if="{{item.snack}}">加餐1：{{item.snack}}</view>
+          <view class="week-menu-row" wx:if="{{item.snack2}}">加餐2：{{item.snack2}}</view>
+        </view>
+      </block>
+    </view>
+    <view class="week-list-title">食材购买清单</view>
+    <view class="week-list-card">
+      <block wx:for="{{buyList}}" wx:key="cat">
+        <view class="buy-list-row">{{item.cat}}：{{item.items}}</view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <view class="week-btns">
+    <button class="btn-secondary" bindtap="onShare">复制购物清单</button>
+    <button class="btn-edit" bindtap="onEditBuyList" disabled="{{btnEditDisabled}}">编辑食材</button>
+  </view>
+
+  <!-- 编辑弹窗 -->
+  <view wx:if="{{showEditModal}}" class="edit-modal">
+    <view class="edit-modal-content">
+      <view class="edit-modal-title">编辑食材购买清单</view>
+      <block wx:for="{{editBuyList}}" wx:key="cat" wx:for-item="group">
+        <view class="edit-cat-title">{{group.cat}}</view>
+        <view class="edit-food-list">
+          <block wx:for="{{group.itemsArr}}" wx:key="*this" wx:for-item="food">
+            <view wx:if="{{food.name}}" class="edit-food-row">
+              <view class="edit-food-name {{food.deleted ? 'deleted' : ''}}">{{food.name}}</view>
+              <button class="edit-food-btn" bindtap="onReplaceFood" data-cat="{{group.cat}}" data-index="{{index}}" disabled="{{food.deleted}}">替换</button>
+              <button class="edit-del-btn {{food.deleted ? 'active' : ''}}" bindtap="onDeleteFood" data-cat="{{group.cat}}" data-index="{{index}}">
+                {{food.deleted ? '已删除' : '删除'}}
+              </button>
+            </view>
+          </block>
+        </view>
+      </block>
+      <view class="edit-modal-actions">
+        <button class="btn-cancel" bindtap="onCancelEdit">取消</button>
+        <button class="btn-save" bindtap="onSaveEdit">保存</button>
+      </view>
+    </view>
+    <!-- 替换选择器弹窗 -->
+    <view wx:if="{{showReplacePicker}}" class="replace-modal">
+      <view class="replace-modal-content">
+        <view class="replace-modal-title">选择替换食物</view>
+        <block wx:for="{{replaceOptions}}" wx:key="food">
+          <button class="replace-option-btn" bindtap="onSelectReplaceOption" data-food="{{item}}">{{item}}</button>
+        </block>
+        <button class="btn-cancel" bindtap="onCancelReplace">取消</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="tab-bar-space"></view>
+  <tab-bar />
+</view> 

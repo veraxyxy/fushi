@@ -1,0 +1,22 @@
+<view class="container">
+  <view class="title">今日菜谱</view>
+  <view class="main-food-area">
+    <view class="main-food-label">今日尝鲜食物</view>
+    <view class="main-food-value">{{mainFood}}</view>
+    <button class="change-btn" bindtap="onChangeFood" data-type="main">更换</button>
+  </view>
+  <view class="other-foods-area">
+    <view class="other-foods-label">其他推荐</view>
+    <block wx:for="{{otherFoods}}" wx:key="name">
+      <view class="other-food-row">
+        <view class="other-food-name">{{item}}</view>
+        <button class="change-btn" bindtap="onChangeFood" data-type="other" data-index="{{index}}">更换</button>
+      </view>
+    </block>
+  </view>
+  <view class="bottom-btns">
+    <button class="save-btn" bindtap="onSave">保存</button>
+    <button class="week-btn" bindtap="onWeek">一周菜谱</button>
+  </view>
+  <button class="back-btn" bindtap="onBack">返回</button>
+</view> 

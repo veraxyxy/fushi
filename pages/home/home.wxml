@@ -1,0 +1,57 @@
+<view class="home-container">
+  <view class="home-header">
+    <view class="card card-baby card-large">
+      <view class="setting-icon" bindtap="onSettingTap">
+        <text class="icon">⚙️</text>
+      </view>
+      <view class="avatar-wrapper">
+        <image class="avatar" src="{{avatarUrl}}" mode="aspectFill" />
+      </view>
+      <text class="baby-title">{{babyName}}的辅食助手</text>
+      <text class="baby-age">{{babyMonth}}个月{{babyDay}}天</text>
+    </view>
+  </view>
+  <view class="card card-allergy card-large" wx:if="{{allergyFoods.length}}">
+    <view class="card-title">当前过敏食物</view>
+    <view class="allergy-food-list">
+      <block wx:for="{{allergyFoods}}" wx:key="food">
+        <text class="allergy-food-item" data-food="{{item}}" bindtap="onAllergyFoodTap">{{item}}</text>
+      </block>
+    </view>
+  </view>
+  <view wx:if="{{showAllergyModal}}" class="modal-mask">
+    <view class="modal-box">
+      <view class="modal-title">确认取消过敏？</view>
+      <view class="modal-content">你确定"{{selectedAllergyFood}}"不过敏了吗？</view>
+      <view class="modal-btn-row">
+        <button class="btn-black" bindtap="onCancelAllergyModal">取消</button>
+        <button class="btn-primary" bindtap="onConfirmAllergyModal">确认</button>
+      </view>
+    </view>
+  </view>
+  <view class="card card-suggest-green card-large">
+    <view class="card-title">今日食谱</view>
+    <block wx:if="{{todayMenu}}">
+      <block wx:if="{{todayMenu.breakfast}}">
+        <view class="meal-row"><text class="meal-name">早餐</text><text class="food-item {{todayMenu.breakfast_isNew ? 'food-new' : ''}}">{{todayMenu.breakfast}}</text></view>
+      </block>
+      <block wx:if="{{todayMenu.lunch}}">
+        <view class="meal-row"><text class="meal-name">午餐</text><text class="food-item {{todayMenu.lunch_isNew ? 'food-new' : ''}}">{{todayMenu.lunch}}</text></view>
+      </block>
+      <block wx:if="{{todayMenu.dinner}}">
+        <view class="meal-row"><text class="meal-name">晚餐</text><text class="food-item {{todayMenu.dinner_isNew ? 'food-new' : ''}}">{{todayMenu.dinner}}</text></view>
+      </block>
+      <block wx:if="{{todayMenu.snack}}">
+        <view class="meal-row"><text class="meal-name">加餐</text><text class="food-item {{todayMenu.snack_isNew ? 'food-new' : ''}}">{{todayMenu.snack}}</text></view>
+      </block>
+      <block wx:if="{{todayMenu.snack2}}">
+        <view class="meal-row"><text class="meal-name">加餐2</text><text class="food-item {{todayMenu.snack2_isNew ? 'food-new' : ''}}">{{todayMenu.snack2}}</text></view>
+      </block>
+    </block>
+    <block wx:else>
+      <view class="meal-row"><text class="food-item">暂无数据</text></view>
+    </block>
+  </view>
+  <view class="tab-bar-space"></view>
+  <tab-bar />
+</view> 

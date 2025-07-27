@@ -1,0 +1,78 @@
+<view class="calendar-container">
+  <view class="calendar-header card card-large">
+    <view class="calendar-header-row">
+      <button class="calendar-arrow-rect mini" bindtap="onPrevMonth">＜</button>
+      <view class="calendar-month-center">
+        <text class="calendar-month">{{year}}年{{month}}月</text>
+      </view>
+      <button class="calendar-arrow-rect mini" bindtap="onNextMonth">＞</button>
+      <!-- <button class="calendar-today-btn" bindtap="onToday">今天</button> -->
+    </view>
+  </view>
+  
+  <view class="calendar-body-wrapper">
+    <button class="calendar-side-arrow left" bindtap="onPrevMonth">
+      <text class="arrow-text">‹</text>
+    </button>
+    
+    <view class="calendar-body card card-large">
+      <view class="calendar-week-row">
+        <block wx:for="{{weekDays}}" wx:key="item">
+          <text class="calendar-week-title">{{item}}</text>
+        </block>
+      </view>
+      <view class="calendar-grid">
+        <block wx:for="{{calendarDays}}" wx:key="index">
+          <view wx:if="{{!item.isHidden}}" class="calendar-cell {{item.type}}" style="background: {{item.bgColor}};{{item.isToday ? 'border:2rpx solid #222;' : ''}}" data-item="{{item}}" bindtap="onCellTap">
+            <text class="cell-day-main">{{item.day}}</text>
+            <block wx:if="{{item.type === 'normal' || item.type === 'allergy' || item.type === 'plan' || item.type === 'today'}}">
+              <text class="cell-food">{{item.food}}</text>
+            </block>
+            <block wx:if="{{item.type === 'none'}}">
+              <view class="cell-plus">+</view>
+            </block>
+            <block wx:if="{{item.type === 'before'}}">
+              <view class="cell-plus gray" bindtap="onPastAdd" data-day="{{item.day}}">+</view>
+            </block>
+            <block wx:if="{{item.isPast && item.showDot && item.reaction === '喜欢'}}">
+              <view class="cell-dot green"></view>
+            </block>
+            <block wx:if="{{item.isPast && item.showDot && item.reaction === '过敏'}}">
+              <view class="cell-dot red"></view>
+            </block>
+          </view>
+        </block>
+      </view>
+    </view>
+    
+    <button class="calendar-side-arrow right" bindtap="onNextMonth">
+      <text class="arrow-text">›</text>
+    </button>
+  </view>
+  
+  <!-- 食物选择器弹窗 -->
+  <view wx:if="{{showFoodPicker}}" class="food-picker-modal">
+    <view class="food-picker-content">
+      <view class="food-picker-title">选择未尝试的食物</view>
+      <scroll-view class="food-picker-list" scroll-y>
+        <block wx:for="{{foodPickerData.foodByCategory}}" wx:key="cat" wx:for-item="category">
+          <view class="food-category-section">
+            <view class="food-category-title">{{category.cat}}</view>
+            <view class="food-category-list">
+              <block wx:for="{{category.foods}}" wx:key="food" wx:for-item="food">
+                <button class="food-option-btn {{selectedFood === food ? 'selected' : ''}}" bindtap="onSelectFood" data-food="{{food}}">{{food}}</button>
+              </block>
+            </view>
+          </view>
+        </block>
+      </scroll-view>
+      <view class="food-picker-actions">
+        <button class="btn-cancel" bindtap="onCancelFoodPicker">取消</button>
+        <button class="btn-confirm" bindtap="onConfirmFoodSelection" disabled="{{!selectedFood}}">确认</button>
+      </view>
+    </view>
+  </view>
+  
+  <view class="tab-bar-space"></view>
+  <tab-bar />
+</view> 

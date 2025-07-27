@@ -1,0 +1,70 @@
+.btn-float {
+  position: fixed;
+  right: 40rpx;
+  bottom: 60rpx;
+  z-index: 99;
+  background: #4caf50;
+  color: #fff;
+  border-radius: 32rpx;
+  width: 160rpx;
+  height: 64rpx;
+  font-size: 30rpx;
+  box-shadow: 0 4rpx 24rpx #b2f2bb44;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+}
+.history-toggle {
+  color: #388e3c;
+  font-size: 26rpx;
+  text-align: center;
+  margin: 12rpx 0 18rpx 0;
+  cursor: pointer;
+}
+.plan-list {
+  width: 100%;
+  margin-top: 16rpx;
+}
+.plan-item {
+  background: #f6fff6;
+  border-radius: 18rpx;
+  box-shadow: 0 2rpx 8rpx #b2f2bb44;
+  padding: 24rpx 32rpx;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 18rpx;
+}
+.plan-item.tried {
+  background: #b2f2bb;
+  color: #388e3c;
+  font-weight: 700;
+}
+.plan-item.protein { background: #fff3e0; }   /* 蛋白质-淡橙 */
+.plan-item.vege    { background: #e8f5e9; }   /* 蔬菜-淡绿 */
+.plan-item.fruit   { background: #fffde7; }   /* 水果-淡黄 */
+.plan-item.fish    { background: #e3f2fd; }   /* 鱼-淡蓝 */
+.plan-item.current {
+  border: 2rpx solid #ff9800;
+  background: #fffbe6 !important;
+  color: #d32f2f;
+  font-weight: 700;
+}
+.plan-item.history {
+  color: #aaa;
+  background: #f6f6f6;
+  font-style: italic;
+  font-size: 26rpx;
+  box-shadow: none;
+}
+.reaction {
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: #bbb;
+}
+.color-0 { background: #f6fff6; }
+.color-1 { background: #e8f5e9; }
+.color-2 { background: #e3f2fd; }
+.color-3 { background: #fffde7; }
+.color-4 { background: #fce4ec; }
+.color-5 { background: #f3e5f5; } 

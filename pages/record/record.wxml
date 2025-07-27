@@ -1,0 +1,27 @@
+<view class="container">
+  <view class="page-title">已尝试食物</view>
+  <view class="card card-large card-record">
+    <scroll-view class="scroll-area" scroll-y style="height: calc(100vh - 420rpx);">
+      <block wx:for="{{foodList}}" wx:key="name">
+        <view class="food-record-row-flex">
+          <view class="food-name-flex">{{item}}</view>
+          <view class="btn-group-flex btn-group-center">
+            <button class="btn-ios like {{foodReactions[item]==='喜欢' ? 'selected' : ''}}" data-reaction="喜欢" data-food="{{item}}" bindtap="onSetReaction">喜欢</button>
+            <button class="btn-ios allergy {{foodReactions[item]==='过敏' ? 'selected' : ''}}" data-reaction="过敏" data-food="{{item}}" bindtap="onSetReaction">过敏</button>
+          </view>
+          <view class="date-picker-row-flex">
+            <picker mode="date" value="{{foodDates[item] || ''}}" data-food="{{item}}" bindchange="onDateChange">
+              <view class="date-picker-btn-flex">{{foodDates[item] ? foodDates[item] : '选择日期'}}</view>
+            </picker>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+    <view class="card-tip">建议过敏食物添加日期</view>
+  </view>
+  <view class="record-btn-row record-btn-row-up">
+    <button class="btn-black record-btn" bindtap="onBack">返回</button>
+    <button class="btn-primary record-btn" bindtap="onSave">保存</button>
+  </view>
+  <tab-bar />
+</view> 

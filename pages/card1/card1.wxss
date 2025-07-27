@@ -1,0 +1,133 @@
+.container {
+  min-height: 100vh;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 32rpx;
+}
+.card-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 24rpx;
+  text-align: center;
+}
+.food-group-card {
+  width: 100%;
+  background: #fff;
+  border-radius: 24rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 4rpx 24rpx #e0e0e0aa;
+  padding: 0 0 0 0;
+}
+.food-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 36rpx 32rpx 24rpx 32rpx;
+  cursor: pointer;
+}
+.food-group-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #222;
+}
+.food-group-arrow {
+  font-size: 32rpx;
+  color: #bbb;
+  margin-left: 16rpx;
+}
+.food-sub-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 18rpx;
+  padding: 0 32rpx;
+}
+.food-sub-title-bar {
+  display: flex;
+  align-items: center;
+  min-width: 100rpx;
+  margin-right: 18rpx;
+}
+.food-sub-title {
+  font-size: 30rpx;
+  color: #388e3c;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.food-sub-list {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  gap: 16rpx 16rpx;
+  margin-bottom: 8rpx;
+}
+.food-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 6rpx 0;
+  width: 80rpx;
+  min-width: 0;
+  border: 2rpx solid #4caf50;
+  color: #4caf50;
+  font-weight: 600;
+  box-shadow: 0 1rpx 4rpx #e0e0e0;
+  transition: all 0.2s;
+  cursor: pointer;
+  user-select: none;
+  text-align: center;
+  margin-bottom: 0;
+}
+.food-btn.selected {
+  background: #4caf50;
+  color: #fff;
+  border: 2rpx solid #388e3c;
+  box-shadow: 0 2rpx 8rpx #b2f2bb44;
+}
+.btn-next {
+  background: #4caf50;
+  color: #fff;
+  border-radius: 32rpx;
+  font-size: 36rpx;
+  margin: 24rpx auto 0 auto;
+  width: 80vw;
+  max-width: 400rpx;
+}
+.plan-card-list {
+  margin: 40rpx 32rpx 0 32rpx;
+  background: #e8f5e9;
+  border-radius: 20rpx;
+  padding: 32rpx 24rpx;
+  font-size: 32rpx;
+  color: #388e3c;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  box-shadow: 0 4rpx 24rpx #c8e6c9aa;
+  max-height: 60vh;
+  overflow-y: scroll;
+}
+.plan-card-item {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  font-size: 32rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 16rpx 20rpx;
+  color: #388e3c;
+  box-shadow: 0 2rpx 8rpx #e0f2f1;
+  cursor: pointer;
+  margin-bottom: 8rpx;
+}
+.plan-card-item.selected {
+  border: 2rpx solid #d32f2f;
+  background: #fffbe6;
+  color: #d32f2f;
+  font-weight: 700;
+} 
