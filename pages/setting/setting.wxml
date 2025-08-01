@@ -16,16 +16,20 @@
       </view>
       <view class="setting-item">
         <text class="setting-label">宝宝性别</text>
-        <radio-group class="gender-group" bindchange="onGenderChange">
-          <label class="gender-label">
-            <radio value="male" checked="{{gender === 'male'}}" />
-            <text>男宝宝</text>
+        <view class="gender-radio-group">
+          <label class="gender-radio" bindtap="onGenderTap" data-value="male">
+            <view class="custom-radio {{gender === 'male' ? 'checked' : ''}}">
+              <text class="radio-icon">{{gender === 'male' ? '●' : ''}}</text>
+            </view>
+            <text class="gender-label">男宝宝</text>
           </label>
-          <label class="gender-label">
-            <radio value="female" checked="{{gender === 'female'}}" />
-            <text>女宝宝</text>
+          <label class="gender-radio" bindtap="onGenderTap" data-value="female">
+            <view class="custom-radio {{gender === 'female' ? 'checked' : ''}}">
+              <text class="radio-icon">{{gender === 'female' ? '●' : ''}}</text>
+            </view>
+            <text class="gender-label">女宝宝</text>
           </label>
-        </radio-group>
+        </view>
       </view>
     </view>
     
@@ -36,6 +40,36 @@
         <picker mode="date" value="{{planStart}}" bindchange="onPlanStartChange">
           <view class="setting-picker">{{planStart || '请选择开始日期'}}</view>
         </picker>
+      </view>
+    </view>
+    
+    <view class="setting-section">
+      <view class="section-title">餐次设置</view>
+      <view class="setting-item">
+        <text class="setting-label">每日餐次</text>
+        <view class="meal-checkbox-group">
+          <label class="meal-checkbox" wx:for="{{mealOptions}}" wx:key="value" bindtap="onMealTap" data-index="{{index}}">
+            <view class="custom-checkbox {{item.checked ? 'checked' : ''}}">
+              <text class="checkbox-icon">{{item.checked ? '✓' : ''}}</text>
+            </view>
+            <text class="meal-label">{{item.label}}</text>
+          </label>
+        </view>
+      </view>
+    </view>
+  </view>
+  
+
+  <view class="card card-large">
+    <view class="setting-section">
+      <view class="section-title">帮助</view>
+      <view class="setting-item">
+        <text class="setting-label">查看帮助</text>
+        <button class="btn-help" bindtap="onShowHelp">查看帮助</button>
+      </view>
+      <view class="setting-item">
+        <text class="setting-label">反馈bug</text>
+        <button class="btn-feedback" bindtap="onFeedbackBug">反馈bug</button>
       </view>
     </view>
   </view>
@@ -52,6 +86,32 @@
   
   <view class="save-btn-container">
     <button class="btn-primary save-btn" bindtap="onSave">保存设置</button>
+  </view>
+  
+  <!-- 帮助弹窗 -->
+  <view wx:if="{{showHelpModal}}" class="help-modal">
+    <view class="help-modal-content">
+      <view class="help-modal-title">使用帮助</view>
+      <view class="help-content">
+        <view class="help-item">
+          <text class="help-number">1.</text>
+          <text class="help-text">首页点击加号记录宝宝吃过的食物和反应。</text>
+        </view>
+        <view class="help-item">
+          <text class="help-number">2.</text>
+          <text class="help-text">排敏日历：查看排敏安排，每种食物尝试三天。程序会剔除宝宝已吃过的食物，安排其余不同大类和小类食物，并将高敏食物排在更后面。已过敏食物将会3个月后加入日历。如不满意，可点击对应日期修改排敏食物。</text>
+        </view>
+        <view class="help-item">
+          <text class="help-number">3.</text>
+          <text class="help-text">每周食谱：根据宝宝已尝试食材和排敏计划自动生成，点击"编辑食材"可更换已尝试的食物（如需更换排敏食物，请到排敏日历里修改）。</text>
+        </view>
+        <view class="help-item">
+          <text class="help-number">4.</text>
+          <text class="help-text">食物库：可查看所有食物，或添加自定义食物。</text>
+        </view>
+      </view>
+      <button class="btn-primary help-close-btn" bindtap="onCloseHelp">知道了</button>
+    </view>
   </view>
   
   <tab-bar />

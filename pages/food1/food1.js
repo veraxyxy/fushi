@@ -3,7 +3,8 @@ const foodlibraryMd = `谷物：
   - 米粉
   - 粥/饭
   - 小麦
-  - 糯米
+  - 小米
+  - 玉米
 蔬菜：
   - 叶菜类：
     • 菠菜
@@ -16,6 +17,7 @@ const foodlibraryMd = `谷物：
     • 上海青
     • 包菜
     • 地瓜叶
+  
   - 根茎类：
     • 山药
     • 胡萝卜
@@ -24,13 +26,16 @@ const foodlibraryMd = `谷物：
     • 红薯
     • 芋头
     • 紫薯
+  
   - 花科类：
     • 西兰花
     • 菜花
+  
   - 茄果类：
     • 番茄
     • 茄子
     • 辣椒
+  
   - 荚果类：
     • 豌豆
     • 菜豆
@@ -40,30 +45,37 @@ const foodlibraryMd = `谷物：
     • 蚕豆
     • 扁豆
     • 四季豆
+    • 花生
+  
   - 瓜果类：
     • 南瓜
     • 黄瓜
     • 冬瓜
     • 丝瓜
     • 苦瓜
+  
   - 菌类：
     • 香菇
     • 口蘑
     • 金针菇
 蛋白质：
   - 红肉：
-    • 牛肉/猪肉
+    • 牛肉
+    • 猪肉
     • 羊肉
+  
   - 白肉：
     • 鸡肉
     • 鸭
     • 鹅
     • 鸽子
+  
   - 肝脏：
     • 猪肝
     • 鹅肝
     • 鸡肝
     • 牛肝
+  
   - 蛋类：
     • 鸡蛋
     • 鸭蛋
@@ -75,6 +87,7 @@ const foodlibraryMd = `谷物：
     • 苹果
     • 梨
     • 山楂
+  
   - 核果类：
     • 桃
     • 李
@@ -82,20 +95,54 @@ const foodlibraryMd = `谷物：
     • 梅
     • 樱桃
     • 红枣
+  
   - 浆果类：
     • 草莓
     • 蓝莓
     • 葡萄
     • 猕猴桃
     • 芒果
+  
   - 柑橘类：
     • 橘子
     • 柑
     • 橙
     • 柚子
     • 柠檬
+  
   - 瓜果类：
-    • 哈密瓜`; 
+    • 哈密瓜
+    • 西瓜
+    • 甜瓜
+  
+  - 特殊排敏类：
+    • 香蕉
+    • 牛油果
+    • 菠萝
+    • 荔枝
+    • 龙眼
+    • 椰子
+海鲜：
+  - 鱼类：
+    • 三文鱼
+    • 鲈鱼
+    • 鳕鱼
+    • 带鱼
+  
+  - 虾类：
+    • 基围虾
+    • 龙虾
+    • 海虾
+  
+  - 藻类：
+    • 紫菜
+    • 海带
+    • 海白菜
+    • 裙带菜
+乳制品：
+  - 牛奶
+  - 酸奶
+  - 黄油`; 
 
 function parseFoodLibraryMd(md) {
   const lines = md.split('\n');
@@ -143,6 +190,13 @@ Page({
     untriedCount: 0,
     allergyCount: 0,
     likeCount: 0,
+    // 新增食物相关
+    showAddModal: false,
+    newFoodName: '',
+    selectedCategoryIndex: -1,
+    selectedSubCategoryIndex: -1,
+    categoryOptions: [],
+    subCategoryOptions: [],
   },
   onLoad() {
     const cats = parseFoodLibraryMd(foodlibraryMd);
@@ -166,6 +220,8 @@ Page({
     const triedFoods = wx.getStorageSync('triedFoods') || [];
     const foodReactions = wx.getStorageSync('foodReactions') || {};
     const foodDates = wx.getStorageSync('foodDates') || {};
+    const customFoods = wx.getStorageSync('customFoods') || [];
+    
     // 构建状态map
     const statusMap = {};
     triedFoods.forEach(f => {
@@ -177,8 +233,9 @@ Page({
         statusMap[f] = { status: 'tried', last_tried: foodDates[f] || '' };
       }
     });
-    // 更新大类分组的状态
-    const bigGroup = this.data.originalBigGroup.map(group => ({
+    
+    // 更新大类分组的状态（包括自定义食物）
+    let bigGroup = this.data.originalBigGroup.map(group => ({
       cat: group.cat,
       subs: group.subs.map(sub => ({
         sub: sub.sub,
@@ -193,6 +250,51 @@ Page({
       }))
     }));
     
+    // 添加自定义食物
+    const customFoodsByCategory = {};
+    customFoods.forEach(food => {
+      if (!customFoodsByCategory[food.category]) {
+        customFoodsByCategory[food.category] = {};
+      }
+      if (!customFoodsByCategory[food.category][food.subCategory]) {
+        customFoodsByCategory[food.category][food.subCategory] = [];
+      }
+      const s = statusMap[food.name] || { status: 'untried', last_tried: '' };
+      customFoodsByCategory[food.category][food.subCategory].push({
+        name: food.name,
+        status: s.status,
+        last_tried: s.last_tried
+      });
+    });
+    
+    // 将自定义食物合并到现有分类中
+    Object.keys(customFoodsByCategory).forEach(category => {
+      let categoryGroup = bigGroup.find(group => group.cat === category);
+      if (!categoryGroup) {
+        // 如果分类不存在，创建新分类
+        categoryGroup = {
+          cat: category,
+          subs: []
+        };
+        bigGroup.push(categoryGroup);
+      }
+      
+      Object.keys(customFoodsByCategory[category]).forEach(subCategory => {
+        let subGroup = categoryGroup.subs.find(sub => sub.sub === subCategory);
+        if (!subGroup) {
+          // 如果子分类不存在，创建新子分类
+          subGroup = {
+            sub: subCategory,
+            foods: []
+          };
+          categoryGroup.subs.push(subGroup);
+        }
+        
+        // 添加自定义食物到子分类
+        subGroup.foods.push(...customFoodsByCategory[category][subCategory]);
+      });
+    });
+    
     // 计算各状态的食物数量
     let triedCount = 0, untriedCount = 0, allergyCount = 0, likeCount = 0;
     bigGroup.forEach(group => {
@@ -206,9 +308,12 @@ Page({
       });
     });
     
+    // 已排敏数量 = tried + like
+    const triedAndLikeCount = triedCount + likeCount;
+    
     this.setData({ 
       originalBigGroup: bigGroup, 
-      triedCount, 
+      triedCount: triedAndLikeCount, 
       untriedCount, 
       allergyCount,
       likeCount
@@ -217,7 +322,15 @@ Page({
     });
   },
   onAddFood() {
-    wx.navigateTo({ url: '/pages/plan/plan' });
+    // 初始化分类选项
+    const categoryOptions = ['谷物', '蔬菜', '蛋白质', '水果', '海鲜', '乳制品'];
+    this.setData({ 
+      showAddModal: true,
+      categoryOptions,
+      selectedCategoryIndex: -1,
+      selectedSubCategoryIndex: -1,
+      subCategoryOptions: []
+    });
   },
   onFilterTap(e) {
     const filterType = e.currentTarget.dataset.type;
@@ -237,10 +350,146 @@ Page({
       cat: group.cat,
       subs: group.subs.map(sub => ({
         sub: sub.sub,
-        foods: sub.foods.filter(item => item.status === filterType)
+        foods: sub.foods.filter(item => {
+          if (filterType === 'tried') {
+            // 已排敏包含 tried 和 like 状态
+            return item.status === 'tried' || item.status === 'like';
+          }
+          return item.status === filterType;
+        })
       })).filter(sub => sub.foods.length > 0) // 移除空的子分类
     })).filter(group => group.subs.length > 0); // 移除空的大分类
     
     this.setData({ bigGroup: filteredBigGroup });
+  },
+  
+  // 新增食物相关方法
+  onFoodNameInput(e) {
+    this.setData({ newFoodName: e.detail.value });
+  },
+  
+  onCategoryChange(e) {
+    const index = parseInt(e.detail.value);
+    const category = this.data.categoryOptions[index];
+    let subCategoryOptions = [];
+    
+    // 根据选择的分类设置子分类选项
+    switch(category) {
+      case '谷物':
+        subCategoryOptions = ['无子分类'];
+        break;
+      case '蔬菜':
+        subCategoryOptions = ['叶菜类', '根茎类', '花科类', '茄果类', '荚果类', '瓜果类', '菌类'];
+        break;
+      case '蛋白质':
+        subCategoryOptions = ['红肉', '白肉', '肝脏', '蛋类'];
+        break;
+      case '水果':
+        subCategoryOptions = ['仁果类', '核果类', '浆果类', '柑橘类', '瓜果类', '特殊排敏类'];
+        break;
+      case '海鲜':
+        subCategoryOptions = ['鱼类', '虾类', '藻类'];
+        break;
+      case '乳制品':
+        subCategoryOptions = ['无子分类'];
+        break;
+    }
+    
+    this.setData({ 
+      selectedCategoryIndex: index,
+      selectedSubCategoryIndex: -1,
+      subCategoryOptions
+    });
+  },
+  
+  onSubCategoryChange(e) {
+    const index = parseInt(e.detail.value);
+    this.setData({ selectedSubCategoryIndex: index });
+  },
+  
+  onCancelAdd() {
+    this.setData({ 
+      showAddModal: false,
+      newFoodName: '',
+      selectedCategoryIndex: -1,
+      selectedSubCategoryIndex: -1,
+      subCategoryOptions: []
+    });
+  },
+  
+  stopPropagation() {
+    // 阻止事件冒泡
+  },
+  
+  onConfirmAdd() {
+    const { newFoodName, selectedCategoryIndex, selectedSubCategoryIndex, categoryOptions, subCategoryOptions } = this.data;
+    
+    if (!newFoodName.trim()) {
+      wx.showToast({ title: '请输入食物名称', icon: 'none' });
+      return;
+    }
+    
+    if (selectedCategoryIndex === -1) {
+      wx.showToast({ title: '请选择食物分类', icon: 'none' });
+      return;
+    }
+    
+    const category = categoryOptions[selectedCategoryIndex];
+    const subCategory = subCategoryOptions.length > 0 && selectedSubCategoryIndex >= 0 
+      ? subCategoryOptions[selectedSubCategoryIndex] 
+      : '';
+    
+    // 检查食物是否已存在
+    const existingFoods = this.getAllFoods();
+    if (existingFoods.includes(newFoodName.trim())) {
+      wx.showToast({ title: '该食物已存在', icon: 'none' });
+      return;
+    }
+    
+    // 保存自定义食物到本地存储
+    const customFoods = wx.getStorageSync('customFoods') || [];
+    const newFood = {
+      name: newFoodName.trim(),
+      category: category,
+      subCategory: subCategory,
+      timestamp: Date.now()
+    };
+    
+    customFoods.push(newFood);
+    wx.setStorageSync('customFoods', customFoods);
+    
+    // 清除本地存储的计划，强制重新生成包含自定义食物的计划
+    wx.removeStorageSync('planFoods');
+    wx.removeStorageSync('lastCustomFoodsCount');
+    
+    // 重新加载食物状态
+    this.loadFoodStatus();
+    
+    // 关闭弹窗
+    this.onCancelAdd();
+    
+    wx.showToast({ title: '添加成功', icon: 'success' });
+  },
+  
+  getAllFoods() {
+    // 获取所有食物名称（包括自定义食物）
+    const allFoods = [];
+    
+    // 从原始食物库获取
+    this.data.originalBigGroup.forEach(group => {
+      group.subs.forEach(sub => {
+        sub.foods.forEach(food => {
+          allFoods.push(food.name);
+        });
+      });
+    });
+    
+    // 从自定义食物获取
+    const customFoods = wx.getStorageSync('customFoods') || [];
+    customFoods.forEach(food => {
+      allFoods.push(food.name);
+    });
+    
+    return allFoods;
   }
 }); 

@@ -32,25 +32,26 @@ function getTriedFoods() {
 }
 
 function getCalendarNewFood(offset) {
-  // 读取calendar页的fullPlan和历史，获取当天新食物
-  // 简化：直接用fullPlan
+  // 使用weekUtil的getCurrentPlanFoods获取包含自定义食物的计划
   try {
-    const calendar = require('../calendar/calendar.js');
-    const fullPlan = calendar.fullPlan;
+    const planFoods = weekUtil.getCurrentPlanFoods();
     const today = new Date();
     const idx = offset;
-    if (fullPlan && fullPlan[idx] && fullPlan[idx].food) {
-      return fullPlan[idx].food;
+    if (planFoods && planFoods[idx] && planFoods[idx].food) {
+      return planFoods[idx].food;
     }
   } catch(e) {}
   return '';
 }
 
 function generateBuyList(weekMenu) {
+  // 获取用户设置的餐次
+  const selectedMeals = wx.getStorageSync('selectedMeals') || ['breakfast', 'lunch', 'dinner', 'snack'];
+  
   // 汇总所有餐次食物，去重
   const allFoods = [];
   weekMenu.forEach(day => {
-    ['breakfast','lunch','dinner','snack','snack2'].forEach(meal => {
+    selectedMeals.forEach(meal => {
       if (day[meal]) {
         // 拆分组合菜
         day[meal].split('+').forEach(f => {
@@ -309,7 +310,8 @@ Page({
     replaceTarget: null,
     showReplacePicker: false,
     replaceOptions: [],
-    btnEditDisabled: false
+    btnEditDisabled: false,
+    editTip: ''
   },
   onLoad() {
     this.refreshMenus();
@@ -325,13 +327,28 @@ Page({
     let weekMenu, buyList;
     if (customBuyList) {
       weekMenu = generateWeekMenuFromBuyList(customBuyList);
-      buyList = customBuyList;
+      buyList = generateBuyList(weekMenu);
     } else {
-      weekMenu = weekUtil.generateWeekMenu();
+      const planFoods = wx.getStorageSync('planFoods') || [];
+      weekMenu = weekUtil.generateWeekMenu(planFoods);
       buyList = generateBuyList(weekMenu);
     }
+    
+    // 根据用户设置的餐次过滤显示
+    const selectedMeals = wx.getStorageSync('selectedMeals') || ['breakfast', 'lunch', 'dinner', 'snack'];
+    
+    const filteredWeekMenu = weekMenu.map(day => {
+      const filteredDay = { day: day.day, date: day.date };
+      selectedMeals.forEach(meal => {
+        if (day[meal]) {
+          filteredDay[meal] = day[meal];
+        }
+      });
+      return filteredDay;
+    });
+    
     const triedFoods = getTriedFoods();
-    this.setData({ weekMenu, buyList, triedFoods, btnEditDisabled: false });
+    this.setData({ weekMenu: filteredWeekMenu, buyList, triedFoods, btnEditDisabled: false });
   },
   onEditBuyList() {
     if (this.data.btnEditDisabled) return;
@@ -344,17 +361,14 @@ Page({
         .map(food => ({ name: food, deleted: false }))
     }));
     
-    // 调试信息
-    console.log('buyList:', this.data.buyList);
-    console.log('editBuyList:', editBuyList);
-    
     const triedFoods = getTriedFoods();
     const foodReactions = wx.getStorageSync('foodReactions') || {};
     const safeFoods = triedFoods.filter(f => foodReactions[f] !== '过敏');
     this.setData({
       showEditModal: true,
       editBuyList,
-      allSafeFoods: safeFoods
+      allSafeFoods: safeFoods,
+      editTip: '此处修改仅影响本周购物清单，不会影响排敏日历哦'
     });
     setTimeout(() => {
       this.setData({ btnEditDisabled: false });
@@ -386,16 +400,13 @@ Page({
   },
   onReplaceFood(e) {
     const { cat, index } = e.currentTarget.dataset;
-    console.log('点击替换，分类:', cat, '索引:', index);
     
     const currentItem = this.data.editBuyList.find(item => item.cat === cat);
-    console.log('当前分类项:', currentItem);
     
     if (currentItem && currentItem.itemsArr[index].deleted) return; // 已删除的不允许替换
     
     // 排除当前要替换的食物，而不是所有同分类食物
     const currentFoodName = currentItem.itemsArr[index].name;
-    console.log('当前食物名称:', currentFoodName);
     
     // 检查是否为本周排敏食物
     const weekPlanFoods = getCurrentWeekPlanFoods();
@@ -409,20 +420,15 @@ Page({
     }
     
     const triedFoods = getTriedFoods();
-    console.log('已尝试食物:', triedFoods);
     
     const foodReactions = wx.getStorageSync('foodReactions') || {};
     const safeFoods = triedFoods.filter(f => foodReactions[f] !== '过敏');
-    console.log('安全食物:', safeFoods);
     
     // 按分类过滤食物，只排除当前要替换的食物
     const options = safeFoods.filter(f => {
       const foodCat = weekUtil.getFoodCategory(f);
-      console.log('食物:', f, '分类:', foodCat, '目标分类:', cat);
       return foodCat === cat && f !== currentFoodName;
     });
-    
-    console.log('替换选项:', options); // 调试信息
     
     if (options.length === 0) {
       wx.showToast({

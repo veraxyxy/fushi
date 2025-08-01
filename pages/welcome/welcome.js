@@ -29,6 +29,7 @@ Page({
       const dd = String(today.getDate()).padStart(2, '0');
       wx.setStorageSync('planStart', `${yyyy}-${mm}-${dd}`);
     }
+
     wx.redirectTo({ url: '/pages/tried/tried' });
   },
 }) 

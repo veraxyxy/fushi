@@ -14,6 +14,15 @@ const categoryColorMap = {
 function getFoodCategory(food) {
   // 简单分类查找
   if (!food) return '未知';
+  
+  // 检查自定义食物
+  const customFoods = wx.getStorageSync('customFoods') || [];
+  const customFood = customFoods.find(f => f.name === food);
+  if (customFood) {
+    return customFood.category;
+  }
+  
+  // 检查预设食物
   if (['米粉','小麦','糯米','面条','馒头','黑米','粥/饭','小米','玉米'].includes(food)) return '谷物';
   if ([
     '菠菜','油菜','白菜','娃娃菜','圆白菜','生菜','油麦菜','上海青','包菜','地瓜叶','山药','胡萝卜','土豆','萝卜','红薯','芋头','紫薯','西兰花','菜花','番茄','茄子','辣椒','豌豆','菜豆','缸豆','毛豆','刀豆','蚕豆','扁豆','四季豆','南瓜','黄瓜','冬瓜','丝瓜','苦瓜','香菇','口蘑','金针菇','花生'
@@ -25,7 +34,7 @@ function getFoodCategory(food) {
     '苹果','梨','山楂','红枣','桃','李','杏','梅','樱桃','草莓','蓝莓','葡萄','猕猴桃','芒果','哈密瓜','西瓜','甜瓜','橘子','柑','橙','柚子','柠檬','香蕉','牛油果','菠萝','荔枝','龙眼','椰子'
   ].includes(food)) return '水果';
   if ([
-    '三文鱼','鲈鱼','鳕鱼','基围虾','龙虾','海虾','紫菜','海带','海白菜','裙带菜','梭子蟹','青蟹','毛蟹','红蟹','扇贝','青口','蛏子','生蚝'
+    '三文鱼','鲈鱼','鳕鱼','带鱼','基围虾','龙虾','海虾','紫菜','海带','海白菜','裙带菜'
   ].includes(food)) return '海鲜';
   if ([
     '牛奶','酸奶','黄油'
@@ -44,6 +53,13 @@ function getAllFoods() {
       });
     });
   });
+  
+  // 添加自定义食物
+  const customFoods = wx.getStorageSync('customFoods') || [];
+  customFoods.forEach(food => {
+    allFoods.push(food.name);
+  });
+  
   return allFoods;
 }
 
@@ -96,13 +112,51 @@ function generateFullPlanByCatSub(foodListByCatSub) {
   return plan;
 }
 
-const fullPlan = generateFullPlanByCatSub(parseFoodLibraryMd(foodlibraryMd));
+function getFullPlanWithCustomFoods() {
+  // 获取预设食物库
+  const foodListByCatSub = parseFoodLibraryMd(foodlibraryMd);
+  
+  // 获取自定义食物
+  const customFoods = wx.getStorageSync('customFoods') || [];
+  
+  // 将自定义食物添加到对应的分类中
+  customFoods.forEach(food => {
+    const category = foodListByCatSub.find(cat => cat.name === food.category);
+    if (category) {
+      const subCategory = category.subs.find(sub => sub.name === food.subCategory);
+      if (subCategory) {
+        subCategory.foods.push(food.name);
+      } else {
+        // 如果子分类不存在，创建新的子分类
+        category.subs.push({
+          name: food.subCategory,
+          foods: [food.name]
+        });
+      }
+    } else {
+      // 如果分类不存在，创建新的分类
+      foodListByCatSub.push({
+        name: food.category,
+        subs: [{
+          name: food.subCategory,
+          foods: [food.name]
+        }]
+      });
+    }
+  });
+  
+  return generateFullPlanByCatSub(foodListByCatSub);
+}
 
 function getCurrentPlanFoods() {
   const today = new Date();
   const triedFlag = getTriedFlag();
   const { triedFoods, allergyMap } = getTriedFoodsAndAllergy();
   let planFoods = [];
+  
+  // 动态生成包含自定义食物的完整计划
+  const fullPlan = getFullPlanWithCustomFoods();
+  
   if (!triedFlag) {
     for (let i = 0; i < 3; i++) {
       planFoods.push({ food: '米粉', cat: '谷物', subcat: '' });
@@ -116,8 +170,8 @@ function getCurrentPlanFoods() {
 }
 
 module.exports = {
-  fullPlan,
   getCurrentPlanFoods,
+  getFullPlanWithCustomFoods,
   // ...如有其它需要导出的函数可补充...
 };
 
@@ -136,7 +190,7 @@ function getTriedFoodsAndAllergy() {
       allergyMap[f] = foodDates[f];
     }
   });
-  // 只要在 triedFoods 里，默认都要排除，除非是过敏且有日期的，允许14天后重新出现
+  // 只要在 triedFoods 里，默认都要排除，除非是过敏且有日期的，允许90天后重新出现
   return {
     triedFoods, // 这些都要排除
     allergyMap
@@ -158,7 +212,7 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
   const plan = [];
   let allergyCooldown = {};
   Object.keys(allergyMap).forEach(f => {
-    allergyCooldown[f] = addDays(allergyMap[f], 14);
+    allergyCooldown[f] = addDays(allergyMap[f], 90); // 从14天改为90天（3个月）
   });
   const foodCount = {};
   let planIdx = 0;
@@ -173,12 +227,18 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
     }
     // 只要在 triedFoods 里，默认都不出现
     if (triedFoods.includes(food)) {
-      // 但如果在 allergyMap 里（过敏且有日期），允许14天后重新出现
+      // 但如果在 allergyMap 里（过敏且有日期），允许90天后重新出现
       if (allergyCooldown[food]) {
         const cooldownDate = toDateOnly(allergyCooldown[food]);
         if (todayDate >= cooldownDate) {
+          // 90天后允许出现，但需要检查是否已经出现过3次
+          if (foodCount[food] && foodCount[food] >= 3) {
+            planIdx++;
+            continue;
+          }
           // 允许出现
         } else {
+          // 还在冷却期内，跳过
           planIdx++;
           continue;
         }
@@ -228,10 +288,15 @@ Page({
     const triedFlag = getTriedFlag();
     const { triedFoods, allergyMap } = getTriedFoodsAndAllergy();
     
-    // 2. 优先使用本地存储的排敏计划，如果没有则生成新的
+    // 2. 检查是否需要重新生成排敏计划
     let planFoods = wx.getStorageSync('planFoods') || [];
-    if (planFoods.length === 0) {
-      // 生成新的排敏计划
+    const customFoods = wx.getStorageSync('customFoods') || [];
+    const lastCustomFoodsCount = wx.getStorageSync('lastCustomFoodsCount') || 0;
+    
+    // 如果自定义食物数量发生变化，或者没有计划，则重新生成
+    if (planFoods.length === 0 || customFoods.length !== lastCustomFoodsCount) {
+      // 生成新的排敏计划，包含自定义食物
+      const fullPlan = getFullPlanWithCustomFoods();
       if (!triedFlag) {
         for (let i = 0; i < 3; i++) {
           planFoods.push({ food: '米粉', cat: '谷物', subcat: '' });
@@ -243,6 +308,7 @@ Page({
       }
       // 保存到本地存储
       wx.setStorageSync('planFoods', planFoods);
+      wx.setStorageSync('lastCustomFoodsCount', customFoods.length);
     }
     // 后续都用planFoods，不要再覆盖
     

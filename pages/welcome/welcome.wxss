@@ -11,13 +11,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 60rpx;
+  margin-top: 0;
   margin-bottom: 0;
 }
 .welcome-hero-img {
   width: 720rpx;
   max-width: 95vw;
-  margin-top: 120rpx;
+  margin-top: 60rpx;
   margin-bottom: 32rpx;
   display: block;
 }

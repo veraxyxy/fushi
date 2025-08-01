@@ -92,6 +92,21 @@ Page({
     });
     wx.setStorageSync('foodDates', foodDates);
     
+    // 更新 allergyDates（记录过敏食物的日期）
+    let allergyDates = wx.getStorageSync('allergyDates') || {};
+    this.data.foodList.forEach(food => {
+      const reaction = this.data.foodReactions[food];
+      if (reaction === '过敏') {
+        // 如果记录为过敏，设置过敏日期
+        const date = this.data.foodDates[food] || this.formatDate(new Date());
+        allergyDates[food] = date;
+      } else if (reaction && reaction !== '过敏') {
+        // 如果不是过敏，删除该食物的过敏记录
+        delete allergyDates[food];
+      }
+    });
+    wx.setStorageSync('allergyDates', allergyDates);
+    
     // 更新 historyList（只添加有状态的食物）
     let historyList = wx.getStorageSync('historyList') || [];
     this.data.foodList.forEach(food => {
@@ -125,16 +140,54 @@ Page({
       dates: { ...this.data.foodDates }
     });
     wx.setStorageSync('recordHistory', recordHistory);
+
+    // 新增：清空planFoods，强制calendar页重算
+    wx.removeStorageSync('planFoods');
+
+
+
+    wx.showToast({ 
+      title: '已保存', 
+      icon: 'success', 
+      duration: 1000
+    });
     
-    wx.showToast({ title: '已保存', icon: 'success', duration: 1000 });
-    wx.redirectTo({ url: '/pages/home/home' });
+    // 延迟跳转，确保toast显示完成
+    setTimeout(() => {
+      wx.redirectTo({ 
+        url: '/pages/home/home',
+        success: () => {
+          console.log('跳转到home页面成功');
+        },
+        fail: (err) => {
+          console.error('跳转到home页面失败:', err);
+          wx.showToast({ 
+            title: '跳转失败', 
+            icon: 'none', 
+            duration: 2000 
+          });
+        }
+      });
+    }, 1000);
   },
   onBack() {
-    wx.navigateBack();
+    // 检查页面栈，如果有上一页则返回，否则跳转到plan页面
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack();
+    } else {
+      wx.redirectTo({ url: '/pages/plan/plan' });
+    }
   },
   formatDateCN(date) {
     const m = date.getMonth() + 1;
     const d = date.getDate();
     return `${m}月${d}日`;
+  },
+  formatDate(date) {
+    const y = date.getFullYear();
+    const m = (date.getMonth() + 1).toString().padStart(2, '0');
+    const d = date.getDate().toString().padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 }) 

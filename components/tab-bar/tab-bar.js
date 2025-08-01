@@ -5,7 +5,20 @@ Component({
       '/pages/calendar/calendar',
       '/pages/week/week',
       '/pages/food1/food1'
-    ]
+    ],
+    currentPage: ''
+  },
+  lifetimes: {
+    attached() {
+      // 获取当前页面路径
+      const pages = getCurrentPages();
+      const currentPage = pages[pages.length - 1];
+      if (currentPage) {
+        this.setData({
+          currentPage: '/' + currentPage.route
+        });
+      }
+    }
   },
   methods: {
     onTab(e) {

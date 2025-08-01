@@ -44,4 +44,36 @@
   <button class="add-button" bindtap="onAddFood">+ 新增食物</button>
   <view class="tab-bar-space"></view>
   <tab-bar />
+</view>
+
+<!-- 新增食物弹窗 -->
+<view class="modal-overlay" wx:if="{{showAddModal}}" bindtap="onCancelAdd">
+  <view class="modal-content" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">新增食物</text>
+      <text class="modal-close" bindtap="onCancelAdd">×</text>
+    </view>
+    <view class="modal-body">
+      <view class="form-item">
+        <text class="form-label">食物名称</text>
+        <input class="form-input" placeholder="请输入食物名称" value="{{newFoodName}}" bindinput="onFoodNameInput" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">食物分类</text>
+        <picker class="form-picker" range="{{categoryOptions}}" value="{{selectedCategoryIndex}}" bindchange="onCategoryChange">
+          <view class="picker-text">{{categoryOptions[selectedCategoryIndex] || '请选择分类'}}</view>
+        </picker>
+      </view>
+      <view class="form-item" wx:if="{{subCategoryOptions.length > 0}}">
+        <text class="form-label">子分类</text>
+        <picker class="form-picker" range="{{subCategoryOptions}}" value="{{selectedSubCategoryIndex}}" bindchange="onSubCategoryChange">
+          <view class="picker-text">{{subCategoryOptions[selectedSubCategoryIndex] || '请选择子分类'}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <button class="btn-cancel" bindtap="onCancelAdd">取消</button>
+      <button class="btn-confirm" bindtap="onConfirmAdd" disabled="{{!newFoodName || selectedCategoryIndex === -1}}">确认</button>
+    </view>
+  </view>
 </view> 

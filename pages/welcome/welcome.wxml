@@ -1,7 +1,7 @@
 <view class="welcome-container">
   <view class="welcome-header">
     <image class="welcome-hero-img" src="/images/首页图.png" mode="widthFix" />
-    <view class="welcome-title">欢迎使用宝宝辅食助手</view>
+    <view class="welcome-title">欢迎使用宝宝辅食助理</view>
   </view>
   <view class="welcome-card">
     <input class="input" placeholder="宝宝昵称" value="{{nickname}}" bindinput="onInputNickname"/>

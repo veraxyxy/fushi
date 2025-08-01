@@ -22,7 +22,7 @@
   margin-top: 200rpx;
 }
 .scroll-area {
-  max-height: 600rpx;
+  max-height: 1008rpx; /* 原840rpx再增加20% */
   overflow-y: auto;
 }
 .food-record-row {
@@ -132,8 +132,8 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 40rpx;
-  z-index: 999;
+  bottom: 120rpx;
+  z-index: 10000;
 }
 .record-btn-row button {
   flex: 1;

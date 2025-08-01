@@ -2,6 +2,7 @@
 <view class="container">
   <scroll-view scroll-y style="height: calc(100vh - 220rpx);" show-scrollbar="true">
     <view class="food-select-bg">
+      <view class="page-instruction" style="color:#222;font-size:36rpx;margin-bottom:24rpx;text-align:left;padding-left:48rpx;margin-top:40rpx;">请添加宝宝吃过的食物</view>
       <view class="food-group-card card-float">
         <view class="food-group-header" bindtap="onToggleVege">
           <text class="food-group-title">蔬菜类</text>
@@ -268,28 +269,7 @@
               </block>
             </view>
           </view>
-          <view class="food-sub-row">
-            <view class="food-sub-title-bar">
-              <text class="food-sub-title">蟹类</text>
-            </view>
-            <view class="food-sub-list">
-              <block wx:for="{{fishCrabFoods}}" wx:key="food">
-                <button wx:if="{{item !== '__PLACEHOLDER__'}}" class="food-btn {{selectedFoodsMap[item] ? 'selected' : ''}}" bindtap="onFoodBtnTap" data-food="{{item}}">{{item}}</button>
-                <view wx:else class="food-btn food-btn-placeholder" style="display: none;"></view>
-              </block>
-            </view>
-          </view>
-          <view class="food-sub-row">
-            <view class="food-sub-title-bar">
-              <text class="food-sub-title">贝类</text>
-            </view>
-            <view class="food-sub-list">
-              <block wx:for="{{fishShellFoods}}" wx:key="food">
-                <button wx:if="{{item !== '__PLACEHOLDER__'}}" class="food-btn {{selectedFoodsMap[item] ? 'selected' : ''}}" bindtap="onFoodBtnTap" data-food="{{item}}">{{item}}</button>
-                <view wx:else class="food-btn food-btn-placeholder" style="display: none;"></view>
-              </block>
-            </view>
-          </view>
+
         </view>
       </view>
       <view class="food-group-card card-float">
@@ -336,7 +316,7 @@
     </view>
   </scroll-view>
   <view class="fab-confirm" bindtap="onConfirmFood">
-    <text class="icon-check">✔</text>
+    <text class="icon-check">下一步</text>
   </view>
 </view>
 <view class="tab-bar-space"></view>

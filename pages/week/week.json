@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "每周食谱",
+  "navigationStyle": "custom",
   "usingComponents": {
     "tab-bar": "/components/tab-bar/tab-bar"
   }

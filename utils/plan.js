@@ -40,10 +40,14 @@ function generatePlanList({ triedFlag, triedFoods, foodReactions, allergyDates, 
   // 1. 排除已安全、未到重试日期的过敏
   let exclude = triedFoods.filter(f => foodReactions[f] !== '过敏');
   const now = new Date(today);
+  
   Object.keys(foodReactions).forEach(f => {
     if (foodReactions[f] === '过敏' && allergyDates[f]) {
-      const diff = (now - new Date(allergyDates[f])) / (1000 * 60 * 60 * 24);
-      if (diff < 14) exclude.push(f);
+      const allergyDate = new Date(allergyDates[f]);
+      const diff = (now - allergyDate) / (1000 * 60 * 60 * 24);
+      if (diff < 90) {
+        exclude.push(f); // 从14天改为90天（3个月）
+      }
     }
   });
 

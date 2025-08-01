@@ -29,6 +29,15 @@ function getFoodAllergyLevel(food) {
 
 function getFoodCategory(food) {
   if (!food) return '未知';
+  
+  // 检查自定义食物
+  const customFoods = wx.getStorageSync('customFoods') || [];
+  const customFood = customFoods.find(f => f.name === food);
+  if (customFood) {
+    return customFood.category;
+  }
+  
+  // 检查预设食物
   if (['米粉','小麦','糯米','面条','馒头','黑米','米饭','粥/饭','小米','玉米'].includes(food)) return '谷物';
   if ([
     '菠菜','油菜','白菜','娃娃菜','圆白菜','生菜','油麦菜','上海青','包菜','地瓜叶','山药','胡萝卜','土豆','萝卜','红薯','芋头','紫薯','西兰花','菜花','番茄','茄子','辣椒','豌豆','菜豆','缸豆','毛豆','刀豆','蚕豆','扁豆','四季豆','南瓜','黄瓜','冬瓜','丝瓜','苦瓜','香菇','口蘑','金针菇','花生'
@@ -40,12 +49,35 @@ function getFoodCategory(food) {
     '苹果','梨','山楂','红枣','桃','李','杏','梅','樱桃','草莓','蓝莓','葡萄','猕猴桃','芒果','哈密瓜','西瓜','甜瓜','橘子','柑','橙','柚子','柠檬','香蕉','牛油果','菠萝','荔枝','龙眼','椰子'
   ].includes(food)) return '水果';
   if ([
-    '三文鱼','鲈鱼','鳕鱼','基围虾','龙虾','海虾','紫菜','海带','海白菜','裙带菜','梭子蟹','青蟹','毛蟹','红蟹','扇贝','青口','蛏子','生蚝'
+    '三文鱼','鲈鱼','鳕鱼','带鱼','基围虾','龙虾','海虾','紫菜','海带','海白菜','裙带菜'
   ].includes(food)) return '海鲜';
   if ([
     '牛奶','酸奶','黄油'
   ].includes(food)) return '乳制品';
   return '未知';
+}
+
+function getAllFoods() {
+  // 获取所有食物名称（包括自定义食物）
+  const allFoods = [];
+  
+  // 从预设食物库获取
+  const foodListByCatSub = parseFoodLibraryMd(foodlibraryMd);
+  foodListByCatSub.forEach(category => {
+    category.subs.forEach(subcat => {
+      subcat.foods.forEach(food => {
+        allFoods.push(food);
+      });
+    });
+  });
+  
+  // 从自定义食物获取
+  const customFoods = wx.getStorageSync('customFoods') || [];
+  customFoods.forEach(food => {
+    allFoods.push(food.name);
+  });
+  
+  return allFoods;
 }
 
 function generateWeekMenu(planFoodsArg) {
@@ -239,22 +271,29 @@ function getTriedFlag() {
 function getTriedFoodsAndAllergy() {
   const triedFoods = wx.getStorageSync('triedFoods') || [];
   const foodReactions = wx.getStorageSync('foodReactions') || {};
-  const foodDates = wx.getStorageSync('foodDates') || {};
+  const allergyDates = wx.getStorageSync('allergyDates') || {};
   const allergyMap = {};
-  // 只要过敏且有日期，才加入allergyMap
   triedFoods.forEach(f => {
-    if (foodReactions[f] === '过敏' && foodDates[f]) {
-      allergyMap[f] = foodDates[f];
+    if (foodReactions[f] === '过敏' && allergyDates[f]) {
+      allergyMap[f] = allergyDates[f];
     }
   });
-  // 只要在 triedFoods 里，默认都要排除，除非是过敏且有日期的，允许14天后重新出现
+  // 调试输出
+  console.log('allergyMap:', allergyMap);
   return {
     triedFoods, // 这些都要排除
     allergyMap
   };
 }
-function addDays(dateStr, days) {
-  const d = new Date(dateStr.replace(/-/g, '/'));
+function addDays(dateInput, days) {
+  let d;
+  if (typeof dateInput === 'string') {
+    d = new Date(dateInput.replace(/-/g, '/'));
+  } else if (dateInput instanceof Date) {
+    d = new Date(dateInput.getTime());
+  } else {
+    throw new Error('addDays: invalid dateInput');
+  }
   d.setDate(d.getDate() + days);
   return d;
 }
@@ -268,17 +307,20 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
   const plan = [];
   let allergyCooldown = {};
   Object.keys(allergyMap).forEach(f => {
-    allergyCooldown[f] = addDays(allergyMap[f], 14);
+    allergyCooldown[f] = addDays(allergyMap[f], 90); // 从14天改为90天（3个月）
   });
   const foodCount = {};
   let planIdx = 0;
-  const todayDate = toDateOnly(today);
-  
-  // 按致敏等级分组食物
-  const lowAllergyFoods = [];
-  const normalAllergyFoods = [];
-  const highAllergyFoods = [];
-  
+  const planStartDate = getPlanStart();
+
+  // 记录需要补尝试的过敏食物
+  let allergyRetryQueue = []; // {food, retryDate}
+  let allergyRetrySet = new Set(); // 防止重复
+
+  // 调试输出fullPlan
+  console.log('fullPlan:', fullPlan.map(f => f.food));
+
+  // 1. 先生成所有正常食物的排敏计划（不含冷却期内的过敏食物）
   while (planIdx < fullPlan.length) {
     const food = fullPlan[planIdx].food;
     if (!food) {
@@ -286,49 +328,76 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
       planIdx++;
       continue;
     }
-    
-    // 检查是否应该排除这个食物
-    let shouldExclude = false;
-    if (triedFoods.includes(food)) {
-      if (allergyCooldown[food]) {
-        const cooldownDate = toDateOnly(allergyCooldown[food]);
-        if (todayDate < cooldownDate) {
-          shouldExclude = true;
+    // 计算当前排敏计划的日期
+    const planDate = addDays(planStartDate, planIdx);
+    // 过敏冷却期内，跳过
+    if (allergyCooldown[food]) {
+      const cooldownDate = toDateOnly(allergyCooldown[food]);
+      if (planDate < cooldownDate) {
+        planIdx++;
+        continue;
+      } else {
+        // 只加入一次
+        if (!allergyRetrySet.has(food)) {
+          allergyRetryQueue.push({ food, retryDate: cooldownDate });
+          allergyRetrySet.add(food);
         }
-      } else {
-        shouldExclude = true;
+        planIdx++;
+        continue;
       }
     }
-    
-    if (!shouldExclude) {
-      // 按致敏等级分组
-      const allergyLevel = getFoodAllergyLevel(food);
-      const foodItem = { ...fullPlan[planIdx], allergyLevel };
-      
-      if (allergyLevel === 'low') {
-        lowAllergyFoods.push(foodItem);
-      } else if (allergyLevel === 'normal') {
-        normalAllergyFoods.push(foodItem);
-      } else {
-        highAllergyFoods.push(foodItem);
-      }
+    // 其他 tried 食物跳过
+    if (triedFoods.includes(food)) {
+      planIdx++;
+      continue;
     }
-    
+    // 每个食物只出现3天
+    if (foodCount[food] && foodCount[food] >= 3) {
+      planIdx++;
+      continue;
+    }
+    plan.push(fullPlan[planIdx]);
+    foodCount[food] = (foodCount[food] || 0) + 1;
     planIdx++;
   }
-  
-  // 按优先级顺序添加食物：低致敏 -> 正常 -> 高致敏
-  const priorityOrder = [...lowAllergyFoods, ...normalAllergyFoods, ...highAllergyFoods];
-  
-  // 生成最终计划
-  priorityOrder.forEach(foodItem => {
-    const food = foodItem.food;
-    if (!foodCount[food] || foodCount[food] < 3) {
-      plan.push(foodItem);
-      foodCount[food] = (foodCount[food] || 0) + 1;
+
+  // 调试输出allergyRetryQueue
+  console.log('allergyRetryQueue:', allergyRetryQueue);
+
+  // 2. 插入所有需要补尝试的过敏食物，每个3天，插入到冷却期结束日后的第一个可插入点，并顺延后续食物
+  allergyRetryQueue.forEach(({ food, retryDate }) => {
+    let minInsertIdx = Math.max(0, Math.ceil((retryDate - planStartDate) / (1000*60*60*24)));
+    let insertIdx = minInsertIdx;
+    let maxStep = 2000; // 防止死循环
+    // 找到下一个周期边界（即某食物3天周期结束后）
+    while (insertIdx < plan.length && maxStep-- > 0) {
+      const currFood = plan[insertIdx] && plan[insertIdx].food;
+      const nextFood = plan[insertIdx + 1] && plan[insertIdx + 1].food;
+      if (!currFood || currFood !== nextFood) {
+        insertIdx++;
+        break;
+      }
+      insertIdx++;
     }
+    if (maxStep <= 0) {
+      console.error('插入点查找超出最大步数，可能死循环！', food, retryDate, insertIdx);
+    }
+    // 调试输出插入点
+    console.log('插入食物:', food, 'retryDate:', retryDate, 'insertIdx:', insertIdx, 'plan.length:', plan.length);
+    plan.splice(insertIdx, 0,
+      { food, cat: getFoodCategory(food), subcat: '' },
+      { food, cat: getFoodCategory(food), subcat: '' },
+      { food, cat: getFoodCategory(food), subcat: '' }
+    );
+    // 调试输出插入后plan片段
+    console.log('插入后plan片段:', plan.slice(insertIdx-2, insertIdx+5).map(f=>f.food));
   });
-  
+
+  // 补全空位（如果有）
+  for (let i = 0; i < plan.length; i++) {
+    if (!plan[i]) plan[i] = { food: '', cat: '', subcat: '' };
+  }
+
   return plan;
 }
 
@@ -549,6 +618,7 @@ const foodlibraryMd = `谷物：
     • 三文鱼
     • 鲈鱼
     • 鳕鱼
+    • 带鱼
   
   - 虾类：
     • 基围虾
@@ -560,40 +630,71 @@ const foodlibraryMd = `谷物：
     • 海带
     • 海白菜
     • 裙带菜
-  
-  - 蟹类：
-    • 梭子蟹
-    • 青蟹
-    • 毛蟹
-    • 红蟹
-  
-  - 贝类：
-    • 扇贝
-    • 青口
-    • 蛏子
-    • 生蚝
 乳制品：
   - 牛奶
   - 酸奶
   - 黄油`;
 
-const foodListByCatSub = parseFoodLibraryMd(foodlibraryMd);
-const fullPlan = generateFullPlanByCatSub(foodListByCatSub);
+function getFullPlanWithCustomFoods() {
+  // 获取预设食物库
+  const foodListByCatSub = parseFoodLibraryMd(foodlibraryMd);
+  
+  // 获取自定义食物
+  const customFoods = wx.getStorageSync('customFoods') || [];
+  
+  // 将自定义食物添加到对应的分类中
+  customFoods.forEach(food => {
+    const category = foodListByCatSub.find(cat => cat.name === food.category);
+    if (category) {
+      const subCategory = category.subs.find(sub => sub.name === food.subCategory);
+      if (subCategory) {
+        subCategory.foods.push(food.name);
+      } else {
+        // 如果子分类不存在，创建新的子分类
+        category.subs.push({
+          name: food.subCategory,
+          foods: [food.name]
+        });
+      }
+    } else {
+      // 如果分类不存在，创建新的分类
+      foodListByCatSub.push({
+        name: food.category,
+        subs: [{
+          name: food.subCategory,
+          foods: [food.name]
+        }]
+      });
+    }
+  });
+  
+  return generateFullPlanByCatSub(foodListByCatSub);
+}
 
 function getCurrentPlanFoods() {
-  // 暂时强制重新生成排敏计划以应用致敏等级逻辑
-  // let planFoods = wx.getStorageSync('planFoods') || [];
+  // 检查是否需要重新生成排敏计划
+  let planFoods = wx.getStorageSync('planFoods') || [];
+  const customFoods = wx.getStorageSync('customFoods') || [];
+  const lastCustomFoodsCount = wx.getStorageSync('lastCustomFoodsCount') || 0;
+  const lastAllergyHash = wx.getStorageSync('lastAllergyHash') || '';
   
-  // 强制重新生成
-  let planFoods = [];
+  // 计算当前过敏状态的哈希值
+  const foodReactions = wx.getStorageSync('foodReactions') || {};
+  const allergyDates = wx.getStorageSync('allergyDates') || {};
+  const currentAllergyHash = JSON.stringify({ foodReactions, allergyDates });
   
-  if (planFoods.length === 0) {
-    // 如果没有本地存储的计划，则生成新的
+  // 如果自定义食物数量发生变化，过敏状态发生变化，或者没有计划，则重新生成
+  if (!Array.isArray(planFoods) || planFoods.length === 0 || customFoods.length !== lastCustomFoodsCount || currentAllergyHash !== lastAllergyHash) {
+    // 生成新的排敏计划，包含自定义食物
     const today = new Date();
     const triedFlag = getTriedFlag();
     const { triedFoods, allergyMap } = getTriedFoodsAndAllergy();
     
+    // 动态生成包含自定义食物的完整计划
+    const fullPlan = getFullPlanWithCustomFoods();
+    
     if (!triedFlag) {
+      planFoods = [];
       for (let i = 0; i < 3; i++) {
         planFoods.push({ food: '米粉', cat: '谷物', subcat: '' });
       }
@@ -602,11 +703,11 @@ function getCurrentPlanFoods() {
     } else {
       planFoods = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today);
     }
-    
     // 保存到本地存储
     wx.setStorageSync('planFoods', planFoods);
+    wx.setStorageSync('lastCustomFoodsCount', customFoods.length);
+    wx.setStorageSync('lastAllergyHash', currentAllergyHash);
   }
-  
   return planFoods;
 }
 
@@ -614,9 +715,10 @@ module.exports = {
   getPlanStart,
   getFoodCategory,
   getFoodAllergyLevel,
+  getAllFoods,
   generateWeekMenu,
   getCurrentPlanFoods,
-  fullPlan,
+  getFullPlanWithCustomFoods,
   parseFoodLibraryMd,
   foodlibraryMd
 }; 

@@ -197,22 +197,7 @@
               </block>
             </view>
           </view>
-          <view class="food-sub-row">
-            <view class="food-sub-title-bar"><text class="food-sub-title">蟹类</text></view>
-            <view class="food-sub-list">
-              <block wx:for="{{fishCrabFoods}}" wx:key="food">
-                <button class="food-btn {{selectedFood === item ? 'selected' : ''}}" bindtap="onSelectFood" data-food="{{item}}">{{item}}</button>
-              </block>
-            </view>
-          </view>
-          <view class="food-sub-row">
-            <view class="food-sub-title-bar"><text class="food-sub-title">贝类</text></view>
-            <view class="food-sub-list">
-              <block wx:for="{{fishShellFoods}}" wx:key="food">
-                <button class="food-btn {{selectedFood === item ? 'selected' : ''}}" bindtap="onSelectFood" data-food="{{item}}">{{item}}</button>
-              </block>
-            </view>
-          </view>
+
         </view>
       </view>
       <!-- 乳制品类 -->

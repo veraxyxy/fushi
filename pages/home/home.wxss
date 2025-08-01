@@ -29,7 +29,7 @@
   align-items: center;
   background: #fff;
   box-shadow: 0 8rpx 32rpx #e0e0e0cc;
-  margin-bottom: 24rpx;
+  margin-bottom: 32rpx;
   position: relative;
 }
 .baby-title {
@@ -79,7 +79,7 @@
   color: #222;
   border: 4rpx solid #DFFD49;
   box-shadow: 0 8rpx 32rpx #e0e0e0aa;
-  margin-bottom: 24rpx;
+  margin-bottom: 32rpx;
   margin-top: 0;
 }
 .card-suggest-green .card-title {
@@ -202,8 +202,10 @@
 .card-allergy {
   background: #fff5f5;
   margin-top: 0;
-  margin-bottom: 24rpx;
+  margin-bottom: 32rpx;
   padding: 32rpx 24rpx 24rpx 24rpx;
+  width: 76vw;
+  max-width: 540rpx;
 }
 .allergy-food-list {
   display: flex;
@@ -218,6 +220,13 @@
   border-radius: 12rpx;
   padding: 6rpx 16rpx;
   font-weight: 600;
+}
+.allergy-tip {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 16rpx;
+  text-align: center;
+  width: 100%;
 }
 .modal-mask {
   position: fixed;
@@ -271,10 +280,19 @@
   top: 24rpx;
   left: 24rpx;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
 }
 
 .setting-icon .icon {
   font-size: 32rpx;
   color: #666;
   opacity: 0.8;
+}
+
+.setting-icon .setting-text {
+  font-size: 28rpx;
+  color: #999;
+  font-weight: 500;
 } 

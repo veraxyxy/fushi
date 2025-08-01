@@ -12,7 +12,12 @@
       "outputPath": ""
     },
     "useCompilerPlugins": false,
-    "minifyWXML": true
+    "minifyWXML": true,
+    "useIsolateContext": true,
+    "useMultiFrameRuntime": true,
+    "useApiHook": true,
+    "useApiHostProcess": true,
+    "ignoreUploadUnusedFiles": true
   },
   "compileType": "miniprogram",
   "simulatorPluginLibVersion": {},
@@ -20,6 +25,11 @@
     "ignore": [],
     "include": []
   },
-  "appid": "wx95f98da9f0399998",
-  "editorSetting": {}
+  "appid": "wx87e741ddc92de243",
+  "editorSetting": {},
+  "condition": {
+    "miniprogram": {
+      "list": []
+    }
+  }
 }

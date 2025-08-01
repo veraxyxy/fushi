@@ -14,8 +14,8 @@
         </view>
       </block>
     </view>
-    <view class="week-list-title">食材购买清单</view>
     <view class="week-list-card">
+      <view class="week-list-title">食材购买清单</view>
       <block wx:for="{{buyList}}" wx:key="cat">
         <view class="buy-list-row">{{item.cat}}：{{item.items}}</view>
       </block>
@@ -30,7 +30,7 @@
   <!-- 编辑弹窗 -->
   <view wx:if="{{showEditModal}}" class="edit-modal">
     <view class="edit-modal-content">
-      <view class="edit-modal-title">编辑食材购买清单</view>
+      <view class="edit-modal-title">编辑食材购买清单</view><view class="edit-tip" style="color:#888;opacity:0.7;font-size:26rpx;text-align:center;margin-top:0;margin-bottom:16rpx;">此处修改仅影响本周食谱，不会影响排敏日历哦</view>
       <block wx:for="{{editBuyList}}" wx:key="cat" wx:for-item="group">
         <view class="edit-cat-title">{{group.cat}}</view>
         <view class="edit-food-list">

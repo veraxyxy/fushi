@@ -19,7 +19,7 @@
     </scroll-view>
     <view class="card-tip">建议过敏食物添加日期</view>
   </view>
-  <view class="record-btn-row record-btn-row-up">
+  <view class="record-btn-row">
     <button class="btn-black record-btn" bindtap="onBack">返回</button>
     <button class="btn-primary record-btn" bindtap="onSave">保存</button>
   </view>

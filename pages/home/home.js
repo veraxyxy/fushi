@@ -32,9 +32,9 @@ Page({
     babyMonth: 0,
     babyDay: 0,
     gender: 'male',
-    avatarUrl: '/男宝宝.png',
+    avatarUrl: '/images/男宝宝.JPG',
     meals: [
-      { name: '早餐', foods: [ { food: '米粉', isNew: false } ] },
+      { name: '早餐', foods: [ { food: '米粉', isNew: true } ] },
       { name: '午餐', foods: [ { food: '胡萝卜泥', isNew: true } ] },
       { name: '加餐', foods: [ { food: '苹果泥', isNew: false } ] }
     ],
@@ -42,7 +42,7 @@ Page({
     allergyFoods: [],
     showAllergyModal: false,
     selectedAllergyFood: '',
-    todayMenu: null, // 今日食谱
+    todayMenu: null // 今日食谱
   },
   onLoad() {
     const babyName = wx.getStorageSync('babyName') || '宝宝';
@@ -62,12 +62,19 @@ Page({
       babyMonth = months;
       babyDay = days;
     }
-    const avatarUrl = gender === 'female' ? '/女宝宝.png' : '/男宝宝.png';
+    const avatarUrl = gender === 'female' ? '/images/女宝宝.JPG' : '/images/男宝宝.JPG';
     this.setData({ babyName, babyMonth, babyDay, gender, avatarUrl });
     // 今日尝试食物直接用calendar
     this.setData({ todayFood: getTodayCalendarFood() });
     // 获取当前过敏食物
     this.setData({ allergyFoods: getAllergyFoods() });
+    // 加载今日食谱
+    this.loadTodayMenu();
+    
+    // onLoad完成
+  },
+  
+  loadTodayMenu() {
     // 获取今日食谱（weekMenu的今天）并高亮新食物
     if (generateWeekMenu) {
       const weekMenu = generateWeekMenu();
@@ -79,11 +86,15 @@ Page({
       const todayOffset = Math.floor((today - planStart) / (1000*60*60*24));
       const todayMenu = weekMenu[todayOffset] || null;
       const todayFood = this.data.todayFood || getTodayCalendarFood();
+      
+      // 获取用户设置的餐次
+      const selectedMeals = wx.getStorageSync('selectedMeals') || ['breakfast', 'lunch', 'dinner', 'snack'];
+      
       // 标记新食物高亮
       if (todayMenu) {
         ['breakfast','lunch','dinner','snack','snack2'].forEach(meal => {
           if (todayMenu[meal]) {
-            // 可能是组合菜（如“米粉+鸡蛋”），高亮包含新食物的部分
+            // 可能是组合菜（如"米粉+鸡蛋"），高亮包含新食物的部分
             if (todayMenu[meal].split('+').includes(todayFood)) {
               todayMenu[meal+'_isNew'] = true;
             } else {
@@ -91,9 +102,23 @@ Page({
             }
           }
         });
+        
+        // 只保留用户选择的餐次
+        const filteredTodayMenu = {};
+        selectedMeals.forEach(meal => {
+          if (todayMenu[meal]) {
+            filteredTodayMenu[meal] = todayMenu[meal];
+            filteredTodayMenu[meal+'_isNew'] = todayMenu[meal+'_isNew'] || false;
+          }
+        });
+        
+        this.setData({ todayMenu: filteredTodayMenu });
       }
-      this.setData({ todayMenu });
     }
+  },
+  onShow() {
+    // 重新加载餐次设置
+    this.loadTodayMenu();
   },
   onAllergyFoodTap(e) {
     const food = e.currentTarget.dataset.food;
