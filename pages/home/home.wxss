@@ -182,7 +182,14 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  object-fit: cover;
+}
+.avatar-emoji {
+  font-size: 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 }
 .card-today-food {
   /* 继承绿色卡片样式 */

@@ -95,7 +95,7 @@
       <view class="help-content">
         <view class="help-item">
           <text class="help-number">1.</text>
-          <text class="help-text">首页点击加号记录宝宝吃过的食物和反应。</text>
+          <text class="help-text">点击"记录"添加宝宝吃过的食物和反应。</text>
         </view>
         <view class="help-item">
           <text class="help-number">2.</text>

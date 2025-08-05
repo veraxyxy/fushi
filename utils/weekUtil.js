@@ -279,7 +279,7 @@ function getTriedFoodsAndAllergy() {
     }
   });
   // 调试输出
-  console.log('allergyMap:', allergyMap);
+  // console.log('allergyMap:', allergyMap);
   return {
     triedFoods, // 这些都要排除
     allergyMap
@@ -303,7 +303,7 @@ function toDateOnly(d) {
   date.setHours(0,0,0,0);
   return date;
 }
-function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
+function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, calendarYear, calendarMonth) {
   const plan = [];
   let allergyCooldown = {};
   Object.keys(allergyMap).forEach(f => {
@@ -317,8 +317,12 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
   let allergyRetryQueue = []; // {food, retryDate}
   let allergyRetrySet = new Set(); // 防止重复
 
+  // 计算一个月后的日期
+  const oneMonthLater = new Date(planStartDate);
+  oneMonthLater.setMonth(oneMonthLater.getMonth() + 1);
+
   // 调试输出fullPlan
-  console.log('fullPlan:', fullPlan.map(f => f.food));
+  // console.log('fullPlan:', fullPlan.map(f => f.food));
 
   // 1. 先生成所有正常食物的排敏计划（不含冷却期内的过敏食物）
   while (planIdx < fullPlan.length) {
@@ -330,6 +334,16 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
     }
     // 计算当前排敏计划的日期
     const planDate = addDays(planStartDate, planIdx);
+    
+    // 判断是否在第一个月内（基于具体日期）
+    const isFirstMonth = !triedFlag && planDate < oneMonthLater;
+    
+    // 第一个月内跳过海鲜类食物（对于triedFlag为false的用户）
+    if (isFirstMonth && getFoodCategory(food) === '海鲜') {
+      planIdx++;
+      continue;
+    }
+    
     // 过敏冷却期内，跳过
     if (allergyCooldown[food]) {
       const cooldownDate = toDateOnly(allergyCooldown[food]);
@@ -362,10 +376,21 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
   }
 
   // 调试输出allergyRetryQueue
-  console.log('allergyRetryQueue:', allergyRetryQueue);
+  // console.log('allergyRetryQueue:', allergyRetryQueue);
 
   // 2. 插入所有需要补尝试的过敏食物，每个3天，插入到冷却期结束日后的第一个可插入点，并顺延后续食物
   allergyRetryQueue.forEach(({ food, retryDate }) => {
+    // 计算过敏食物重试的日期
+    const retryPlanDate = new Date(retryDate);
+    
+    // 判断是否在第一个月内（基于具体日期）
+    const isFirstMonth = !triedFlag && retryPlanDate < oneMonthLater;
+    
+    // 第一个月内跳过海鲜类食物（对于triedFlag为false的用户）
+    if (isFirstMonth && getFoodCategory(food) === '海鲜') {
+      return;
+    }
+    
     let minInsertIdx = Math.max(0, Math.ceil((retryDate - planStartDate) / (1000*60*60*24)));
     let insertIdx = minInsertIdx;
     let maxStep = 2000; // 防止死循环
@@ -383,14 +408,14 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
       console.error('插入点查找超出最大步数，可能死循环！', food, retryDate, insertIdx);
     }
     // 调试输出插入点
-    console.log('插入食物:', food, 'retryDate:', retryDate, 'insertIdx:', insertIdx, 'plan.length:', plan.length);
+    // console.log('插入食物:', food, 'retryDate:', retryDate, 'insertIdx:', insertIdx, 'plan.length:', plan.length);
     plan.splice(insertIdx, 0,
       { food, cat: getFoodCategory(food), subcat: '' },
       { food, cat: getFoodCategory(food), subcat: '' },
       { food, cat: getFoodCategory(food), subcat: '' }
     );
     // 调试输出插入后plan片段
-    console.log('插入后plan片段:', plan.slice(insertIdx-2, insertIdx+5).map(f=>f.food));
+    // console.log('插入后plan片段:', plan.slice(insertIdx-2, insertIdx+5).map(f=>f.food));
   });
 
   // 补全空位（如果有）
@@ -671,7 +696,7 @@ function getFullPlanWithCustomFoods() {
   return generateFullPlanByCatSub(foodListByCatSub);
 }
 
-function getCurrentPlanFoods() {
+function getCurrentPlanFoods(calendarYear, calendarMonth) {
   // 检查是否需要重新生成排敏计划
   let planFoods = wx.getStorageSync('planFoods') || [];
   const customFoods = wx.getStorageSync('customFoods') || [];
@@ -683,11 +708,26 @@ function getCurrentPlanFoods() {
   const allergyDates = wx.getStorageSync('allergyDates') || {};
   const currentAllergyHash = JSON.stringify({ foodReactions, allergyDates });
   
-  // 如果自定义食物数量发生变化，过敏状态发生变化，或者没有计划，则重新生成
-  if (!Array.isArray(planFoods) || planFoods.length === 0 || customFoods.length !== lastCustomFoodsCount || currentAllergyHash !== lastAllergyHash) {
+  // 获取triedFlag
+  const triedFlag = getTriedFlag();
+  
+  // 计算时间变化，如果超过一个月需要重新生成计划（对于triedFlag为false的用户）
+  const timeChanged = !triedFlag && (() => {
+    const planStartStr = wx.getStorageSync('planStart');
+    if (!planStartStr) return false;
+    
+    const planStartDate = new Date(planStartStr);
+    const todayDate = new Date();
+    const oneMonthLater = new Date(planStartDate);
+    oneMonthLater.setMonth(oneMonthLater.getMonth() + 1);
+    
+    return todayDate >= oneMonthLater;
+  })();
+  
+  // 如果自定义食物数量发生变化，过敏状态发生变化，时间变化，或者没有计划，则重新生成
+  if (!Array.isArray(planFoods) || planFoods.length === 0 || customFoods.length !== lastCustomFoodsCount || currentAllergyHash !== lastAllergyHash || timeChanged) {
     // 生成新的排敏计划，包含自定义食物
     const today = new Date();
-    const triedFlag = getTriedFlag();
     const { triedFoods, allergyMap } = getTriedFoodsAndAllergy();
     
     // 动态生成包含自定义食物的完整计划
@@ -698,10 +738,12 @@ function getCurrentPlanFoods() {
       for (let i = 0; i < 3; i++) {
         planFoods.push({ food: '米粉', cat: '谷物', subcat: '' });
       }
-      const smartPlan = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today);
+      // 将米粉添加到已尝试食物中，避免重复
+      const updatedTriedFoods = [...triedFoods, '米粉'];
+      const smartPlan = generateSmartPlan(fullPlan, triedFlag, updatedTriedFoods, allergyMap, today, calendarYear, calendarMonth);
       planFoods = planFoods.concat(smartPlan);
     } else {
-      planFoods = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today);
+      planFoods = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, calendarYear, calendarMonth);
     }
     // 保存到本地存储
     wx.setStorageSync('planFoods', planFoods);

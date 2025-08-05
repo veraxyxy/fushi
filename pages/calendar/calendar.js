@@ -148,7 +148,7 @@ function getFullPlanWithCustomFoods() {
   return generateFullPlanByCatSub(foodListByCatSub);
 }
 
-function getCurrentPlanFoods() {
+function getCurrentPlanFoods(calendarYear, calendarMonth) {
   const today = new Date();
   const triedFlag = getTriedFlag();
   const { triedFoods, allergyMap } = getTriedFoodsAndAllergy();
@@ -161,10 +161,10 @@ function getCurrentPlanFoods() {
     for (let i = 0; i < 3; i++) {
       planFoods.push({ food: '米粉', cat: '谷物', subcat: '' });
     }
-    const smartPlan = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today);
+    const smartPlan = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, calendarYear, calendarMonth);
     planFoods = planFoods.concat(smartPlan);
   } else {
-    planFoods = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today);
+    planFoods = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, calendarYear, calendarMonth);
   }
   return planFoods;
 }
@@ -208,7 +208,7 @@ function toDateOnly(d) {
   return date;
 }
 
-function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
+function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, calendarYear, calendarMonth) {
   const plan = [];
   let allergyCooldown = {};
   Object.keys(allergyMap).forEach(f => {
@@ -218,6 +218,14 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
   let planIdx = 0;
   const todayDate = toDateOnly(today);
   
+  // 获取计划开始日期
+  const planStartStr = wx.getStorageSync('planStart');
+  const planStartDate = planStartStr ? new Date(planStartStr.replace(/-/g, '/')) : today;
+  
+  // 计算一个月后的日期
+  const oneMonthLater = new Date(planStartDate);
+  oneMonthLater.setMonth(oneMonthLater.getMonth() + 1);
+  
   while (planIdx < fullPlan.length) {
     const food = fullPlan[planIdx].food;
     if (!food) {
@@ -225,6 +233,20 @@ function generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today) {
       planIdx++;
       continue;
     }
+    
+    // 计算当前食物在计划中的日期
+    const currentFoodDate = new Date(planStartDate);
+    currentFoodDate.setDate(planStartDate.getDate() + planIdx);
+    
+    // 判断是否在第一个月内（基于具体日期）
+    const isFirstMonth = !triedFlag && currentFoodDate < oneMonthLater;
+    
+    // 第一个月内跳过海鲜类食物（对于triedFlag为false的用户）
+    if (isFirstMonth && getFoodCategory(food) === '海鲜') {
+      planIdx++;
+      continue;
+    }
+    
     // 只要在 triedFoods 里，默认都不出现
     if (triedFoods.includes(food)) {
       // 但如果在 allergyMap 里（过敏且有日期），允许90天后重新出现
@@ -301,10 +323,10 @@ Page({
         for (let i = 0; i < 3; i++) {
           planFoods.push({ food: '米粉', cat: '谷物', subcat: '' });
         }
-        const smartPlan = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today);
+        const smartPlan = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, year, month);
         planFoods = planFoods.concat(smartPlan);
       } else {
-        planFoods = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today);
+        planFoods = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, year, month);
       }
       // 保存到本地存储
       wx.setStorageSync('planFoods', planFoods);
@@ -515,7 +537,8 @@ Page({
     // 记录原食物
     const oldFood = planFoods[globalIdx] ? planFoods[globalIdx].food : '';
     // 确保数组长度足够
-    while (planFoods.length <= globalIdx + 2) {
+    const maxLength = Math.max(planFoods.length, globalIdx + 3);
+    for (let i = planFoods.length; i < maxLength; i++) {
       planFoods.push({ food: '', cat: '', subcat: '' });
     }
     // 先把当前3天换成newFood

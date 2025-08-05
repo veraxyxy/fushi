@@ -6,9 +6,9 @@
         <text class="setting-text">设置</text>
       </view>
       <view class="avatar-wrapper">
-        <image class="avatar" src="{{avatarUrl}}" mode="aspectFill" />
+        <image class="avatar" src="{{avatarUrl}}" mode="scaleToFill" binderror="onImageError" bindload="onImageLoad" />
       </view>
-      <text class="baby-title">{{babyName}}的辅食助理</text>
+      <text class="baby-title">{{babyName}}宝贝</text>
       <text class="baby-age">{{babyMonth}}个月{{babyDay}}天</text>
     </view>
   </view>

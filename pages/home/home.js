@@ -4,8 +4,8 @@ const { generateWeekMenu } = require('../../utils/weekUtil.js');
 function getTodayCalendarFood() {
   try {
     const { getCurrentPlanFoods } = require('../../utils/weekUtil.js');
-    const planFoods = getCurrentPlanFoods();
     const today = new Date();
+    const planFoods = getCurrentPlanFoods(today.getFullYear(), today.getMonth() + 1);
     const planStartStr = wx.getStorageSync('planStart');
     const planStart = planStartStr ? new Date(planStartStr) : today;
     planStart.setHours(0,0,0,0);
@@ -32,7 +32,7 @@ Page({
     babyMonth: 0,
     babyDay: 0,
     gender: 'male',
-    avatarUrl: '/images/男宝宝.JPG',
+    avatarUrl: '',
     meals: [
       { name: '早餐', foods: [ { food: '米粉', isNew: true } ] },
       { name: '午餐', foods: [ { food: '胡萝卜泥', isNew: true } ] },
@@ -62,7 +62,9 @@ Page({
       babyMonth = months;
       babyDay = days;
     }
-    const avatarUrl = gender === 'female' ? '/images/女宝宝.JPG' : '/images/男宝宝.JPG';
+    // 使用boy.png和girl.png
+    const avatarUrl = gender === 'female' ? '/images/girl.png' : '/images/boy.png';
+    console.log('手机端调试 - 性别:', gender, '图片路径:', avatarUrl);
     this.setData({ babyName, babyMonth, babyDay, gender, avatarUrl });
     // 今日尝试食物直接用calendar
     this.setData({ todayFood: getTodayCalendarFood() });
@@ -117,6 +119,17 @@ Page({
     }
   },
   onShow() {
+    // 检查性别是否变化，更新头像
+    const currentGender = wx.getStorageSync('gender') || 'male';
+    if (this.data.gender !== currentGender) {
+      const avatarUrl = currentGender === 'female' ? '/images/girl.png' : '/images/boy.png';
+      this.setData({ 
+        gender: currentGender,
+        avatarUrl: avatarUrl 
+      });
+      console.log('性别已更新:', currentGender, '头像:', avatarUrl);
+    }
+    
     // 重新加载餐次设置
     this.loadTodayMenu();
   },
@@ -149,5 +162,14 @@ Page({
   },
   onSettingTap() {
     wx.navigateTo({ url: '/pages/setting/setting' });
+  },
+  onImageError(e) {
+    console.error('手机端图片加载失败:', e.detail);
+    console.log('当前avatarUrl:', this.data.avatarUrl);
+    
+    // 暂时不处理错误，看看原始图片是否能加载
+  },
+  onImageLoad(e) {
+    console.log('手机端图片加载成功:', e.detail);
   }
 }); 

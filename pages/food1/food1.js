@@ -199,127 +199,133 @@ Page({
     subCategoryOptions: [],
   },
   onLoad() {
-    const cats = parseFoodLibraryMd(foodlibraryMd);
-    // 构建大类分组
-    const bigGroup = cats.map(cat => ({
-      cat: cat.name,
-      subs: cat.subs.map(sub => ({
-        sub: sub.name && sub.name.trim() ? sub.name : '',
-        foods: sub.foods.map(name => ({
-          name,
-          status: 'untried',
-          last_tried: ''
+    // 使用setTimeout延迟执行，避免阻塞UI
+    setTimeout(() => {
+      const cats = parseFoodLibraryMd(foodlibraryMd);
+      // 构建大类分组
+      const bigGroup = cats.map(cat => ({
+        cat: cat.name,
+        subs: cat.subs.map(sub => ({
+          sub: sub.name && sub.name.trim() ? sub.name : '',
+          foods: sub.foods.map(name => ({
+            name,
+            status: 'untried',
+            last_tried: ''
+          }))
         }))
-      }))
-    }));
-    this.cats = cats;
-    this.setData({ bigGroup, originalBigGroup: bigGroup }, this.loadFoodStatus);
+      }));
+      this.cats = cats;
+      this.setData({ bigGroup, originalBigGroup: bigGroup }, this.loadFoodStatus);
+    }, 100);
   },
   loadFoodStatus() {
-    // 读取record页数据
-    const triedFoods = wx.getStorageSync('triedFoods') || [];
-    const foodReactions = wx.getStorageSync('foodReactions') || {};
-    const foodDates = wx.getStorageSync('foodDates') || {};
-    const customFoods = wx.getStorageSync('customFoods') || [];
-    
-    // 构建状态map
-    const statusMap = {};
-    triedFoods.forEach(f => {
-      if (foodReactions[f] === '过敏') {
-        statusMap[f] = { status: 'allergy', last_tried: foodDates[f] || '' };
-      } else if (foodReactions[f] === '喜欢') {
-        statusMap[f] = { status: 'like', last_tried: foodDates[f] || '' };
-      } else {
-        statusMap[f] = { status: 'tried', last_tried: foodDates[f] || '' };
-      }
-    });
-    
-    // 更新大类分组的状态（包括自定义食物）
-    let bigGroup = this.data.originalBigGroup.map(group => ({
-      cat: group.cat,
-      subs: group.subs.map(sub => ({
-        sub: sub.sub,
-        foods: sub.foods.map(item => {
-          const s = statusMap[item.name] || { status: 'untried', last_tried: '' };
-          return {
-            name: item.name,
-            status: s.status,
-            last_tried: s.last_tried
-          };
-        })
-      }))
-    }));
-    
-    // 添加自定义食物
-    const customFoodsByCategory = {};
-    customFoods.forEach(food => {
-      if (!customFoodsByCategory[food.category]) {
-        customFoodsByCategory[food.category] = {};
-      }
-      if (!customFoodsByCategory[food.category][food.subCategory]) {
-        customFoodsByCategory[food.category][food.subCategory] = [];
-      }
-      const s = statusMap[food.name] || { status: 'untried', last_tried: '' };
-      customFoodsByCategory[food.category][food.subCategory].push({
-        name: food.name,
-        status: s.status,
-        last_tried: s.last_tried
-      });
-    });
-    
-    // 将自定义食物合并到现有分类中
-    Object.keys(customFoodsByCategory).forEach(category => {
-      let categoryGroup = bigGroup.find(group => group.cat === category);
-      if (!categoryGroup) {
-        // 如果分类不存在，创建新分类
-        categoryGroup = {
-          cat: category,
-          subs: []
-        };
-        bigGroup.push(categoryGroup);
-      }
+    // 使用setTimeout延迟执行，避免阻塞UI
+    setTimeout(() => {
+      // 读取record页数据
+      const triedFoods = wx.getStorageSync('triedFoods') || [];
+      const foodReactions = wx.getStorageSync('foodReactions') || {};
+      const foodDates = wx.getStorageSync('foodDates') || {};
+      const customFoods = wx.getStorageSync('customFoods') || [];
       
-      Object.keys(customFoodsByCategory[category]).forEach(subCategory => {
-        let subGroup = categoryGroup.subs.find(sub => sub.sub === subCategory);
-        if (!subGroup) {
-          // 如果子分类不存在，创建新子分类
-          subGroup = {
-            sub: subCategory,
-            foods: []
-          };
-          categoryGroup.subs.push(subGroup);
+      // 构建状态map
+      const statusMap = {};
+      triedFoods.forEach(f => {
+        if (foodReactions[f] === '过敏') {
+          statusMap[f] = { status: 'allergy', last_tried: foodDates[f] || '' };
+        } else if (foodReactions[f] === '喜欢') {
+          statusMap[f] = { status: 'like', last_tried: foodDates[f] || '' };
+        } else {
+          statusMap[f] = { status: 'tried', last_tried: foodDates[f] || '' };
         }
-        
-        // 添加自定义食物到子分类
-        subGroup.foods.push(...customFoodsByCategory[category][subCategory]);
       });
-    });
-    
-    // 计算各状态的食物数量
-    let triedCount = 0, untriedCount = 0, allergyCount = 0, likeCount = 0;
-    bigGroup.forEach(group => {
-      group.subs.forEach(sub => {
-        sub.foods.forEach(food => {
-          if (food.status === 'tried') triedCount++;
-          else if (food.status === 'untried') untriedCount++;
-          else if (food.status === 'allergy') allergyCount++;
-          else if (food.status === 'like') likeCount++;
+      
+      // 更新大类分组的状态（包括自定义食物）
+      let bigGroup = this.data.originalBigGroup.map(group => ({
+        cat: group.cat,
+        subs: group.subs.map(sub => ({
+          sub: sub.sub,
+          foods: sub.foods.map(item => {
+            const s = statusMap[item.name] || { status: 'untried', last_tried: '' };
+            return {
+              name: item.name,
+              status: s.status,
+              last_tried: s.last_tried
+            };
+          })
+        }))
+      }));
+      
+      // 添加自定义食物
+      const customFoodsByCategory = {};
+      customFoods.forEach(food => {
+        if (!customFoodsByCategory[food.category]) {
+          customFoodsByCategory[food.category] = {};
+        }
+        if (!customFoodsByCategory[food.category][food.subCategory]) {
+          customFoodsByCategory[food.category][food.subCategory] = [];
+        }
+        const s = statusMap[food.name] || { status: 'untried', last_tried: '' };
+        customFoodsByCategory[food.category][food.subCategory].push({
+          name: food.name,
+          status: s.status,
+          last_tried: s.last_tried
         });
       });
-    });
-    
-    // 已排敏数量 = tried + like
-    const triedAndLikeCount = triedCount + likeCount;
-    
-    this.setData({ 
-      originalBigGroup: bigGroup, 
-      triedCount: triedAndLikeCount, 
-      untriedCount, 
-      allergyCount,
-      likeCount
-    }, () => {
-      this.applyFilter();
-    });
+      
+      // 将自定义食物合并到现有分类中
+      Object.keys(customFoodsByCategory).forEach(category => {
+        let categoryGroup = bigGroup.find(group => group.cat === category);
+        if (!categoryGroup) {
+          // 如果分类不存在，创建新分类
+          categoryGroup = {
+            cat: category,
+            subs: []
+          };
+          bigGroup.push(categoryGroup);
+        }
+        
+        Object.keys(customFoodsByCategory[category]).forEach(subCategory => {
+          let subGroup = categoryGroup.subs.find(sub => sub.sub === subCategory);
+          if (!subGroup) {
+            // 如果子分类不存在，创建新子分类
+            subGroup = {
+              sub: subCategory,
+              foods: []
+            };
+            categoryGroup.subs.push(subGroup);
+          }
+          
+          // 添加自定义食物到子分类
+          subGroup.foods.push(...customFoodsByCategory[category][subCategory]);
+        });
+      });
+      
+      // 计算各状态的食物数量
+      let triedCount = 0, untriedCount = 0, allergyCount = 0, likeCount = 0;
+      bigGroup.forEach(group => {
+        group.subs.forEach(sub => {
+          sub.foods.forEach(food => {
+            if (food.status === 'tried') triedCount++;
+            else if (food.status === 'untried') untriedCount++;
+            else if (food.status === 'allergy') allergyCount++;
+            else if (food.status === 'like') likeCount++;
+          });
+        });
+      });
+      
+      // 已排敏数量 = tried + like
+      const triedAndLikeCount = triedCount + likeCount;
+      
+      this.setData({ 
+        originalBigGroup: bigGroup, 
+        triedCount: triedAndLikeCount, 
+        untriedCount, 
+        allergyCount,
+        likeCount
+      }, () => {
+        this.applyFilter();
+      });
+    }, 100);
   },
   onAddFood() {
     // 初始化分类选项

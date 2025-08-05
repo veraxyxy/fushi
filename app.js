@@ -11,10 +11,39 @@ App({
     const birthday = wx.getStorageSync('birthday');
     
     if (!babyName || !birthday) {
+      // 如果没有宝宝信息，跳转到welcome页
       wx.redirectTo({ 
         url: '/pages/welcome/welcome',
+        success: () => {
+          console.log('跳转到welcome页面成功');
+        },
         fail: (err) => {
-          console.error('跳转失败:', err);
+          console.error('跳转到welcome页面失败:', err);
+          // 如果跳转失败，尝试使用navigateTo
+          wx.navigateTo({ 
+            url: '/pages/welcome/welcome',
+            fail: (err2) => {
+              console.error('navigateTo也失败:', err2);
+            }
+          });
+        }
+      });
+    } else {
+      // 如果已有宝宝信息，直接跳转到home页
+      wx.redirectTo({ 
+        url: '/pages/home/home',
+        success: () => {
+          console.log('跳转到home页面成功');
+        },
+        fail: (err) => {
+          console.error('跳转到home页面失败:', err);
+          // 如果跳转失败，尝试使用navigateTo
+          wx.navigateTo({ 
+            url: '/pages/home/home',
+            fail: (err2) => {
+              console.error('navigateTo也失败:', err2);
+            }
+          });
         }
       });
     }
