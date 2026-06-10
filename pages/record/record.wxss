@@ -94,6 +94,17 @@
   color: #fff;
   border: 2rpx solid #d32f2f;
 }
+
+.btn-ios.note {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.btn-ios.note.selected {
+  background: #666;
+  color: #fff;
+  border: 2rpx solid #666;
+}
 .record-btn-group {
   width: 100%;
   display: flex;
@@ -132,7 +143,8 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 120rpx;
+  /* 位于底部导航之上，预留安全区和间距 */
+  bottom: calc(120rpx + env(safe-area-inset-bottom));
   z-index: 10000;
 }
 .record-btn-row button {
@@ -168,11 +180,11 @@
   justify-content: flex-start;
 }
 .btn-group-flex .btn-ios {
-  min-width: 72rpx;
+  min-width: 64rpx;
   height: 48rpx;
-  font-size: 22rpx;
+  font-size: 20rpx;
   border-radius: 16rpx;
-  padding: 0 18rpx;
+  padding: 0 12rpx;
   font-weight: 600;
   background: #fff;
   color: #666;
@@ -234,8 +246,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 180rpx;
-  gap: 16rpx;
+  width: 240rpx;
+  gap: 12rpx;
 }
 
 .page-title {
@@ -253,4 +265,96 @@
   text-align: right;
   margin-top: 16rpx;
   padding-right: 8rpx;
+}
+
+/* 备注弹窗样式 */
+.note-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.note-content {
+  background-color: white;
+  border-radius: 20rpx;
+  width: 80%;
+  max-width: 600rpx;
+  padding: 40rpx;
+}
+
+.note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.note-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.note-close {
+  font-size: 40rpx;
+  color: #999;
+  padding: 10rpx;
+}
+
+.note-form {
+  margin-bottom: 30rpx;
+}
+
+.note-label {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.note-input {
+  width: 100%;
+  min-height: 120rpx;
+  padding: 20rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+  margin-bottom: 8rpx;
+}
+
+.note-count {
+  font-size: 24rpx;
+  color: #999;
+  text-align: right;
+}
+
+.note-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.note-cancel-btn, .note-confirm-btn {
+  flex: 1;
+  padding: 20rpx 0;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  border: none;
+}
+
+.note-cancel-btn {
+  background-color: #f5f5f5;
+  color: #666;
+}
+
+.note-confirm-btn {
+  background-color: #DFFD49;
+  color: #333;
 } 

@@ -62,6 +62,16 @@
 
   <view class="card card-large">
     <view class="setting-section">
+      <view class="section-title">测试工具</view>
+      <view class="setting-item">
+        <text class="setting-label">测试角色与用例</text>
+        <button class="btn-help" bindtap="onOpenDevTest">打开测试</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="card card-large">
+    <view class="setting-section">
       <view class="section-title">帮助</view>
       <view class="setting-item">
         <text class="setting-label">查看帮助</text>
@@ -95,22 +105,50 @@
       <view class="help-content">
         <view class="help-item">
           <text class="help-number">1.</text>
-          <text class="help-text">点击"记录"添加宝宝吃过的食物和反应。</text>
+          <text class="help-text">点击【记录】添加宝宝吃过的食物，可添加反应和备注信息。</text>
         </view>
         <view class="help-item">
           <text class="help-number">2.</text>
-          <text class="help-text">排敏日历：查看排敏安排，每种食物尝试三天。程序会剔除宝宝已吃过的食物，安排其余不同大类和小类食物，并将高敏食物排在更后面。已过敏食物将会3个月后加入日历。如不满意，可点击对应日期修改排敏食物。</text>
+          <text class="help-text">首页-查看干饭记录可浏览宝宝吃过的历史食物。点击对应食物可编辑和删除记录。</text>
         </view>
         <view class="help-item">
           <text class="help-number">3.</text>
-          <text class="help-text">每周食谱：根据宝宝已尝试食材和排敏计划自动生成，点击"编辑食材"可更换已尝试的食物（如需更换排敏食物，请到排敏日历里修改）。</text>
+          <text class="help-text">排敏日历：查看今天及未来的排敏安排，每种食物尝试三天。程序会剔除宝宝已吃过的食物，安排其余不同大类和小类食物，并将高敏食物排在更后面。已过敏食物将会3个月后加入日历。如不满意，可点击对应日期修改排敏食物。</text>
         </view>
         <view class="help-item">
           <text class="help-number">4.</text>
-          <text class="help-text">食物库：可查看所有食物，或添加自定义食物。</text>
+          <text class="help-text">每周食谱：根据宝宝已尝试食材和排敏计划自动生成，点击"编辑食材"可更换已尝试的食物（如需更换排敏食物，请到排敏日历里修改）。</text>
+        </view>
+        <view class="help-item">
+          <text class="help-number">5.</text>
+          <text class="help-text">食物库：可查看所有食物，或添加自定义食物进入食物库。</text>
         </view>
       </view>
       <button class="btn-primary help-close-btn" bindtap="onCloseHelp">知道了</button>
+    </view>
+  </view>
+  
+  <!-- 清除数据弹窗 -->
+  <view wx:if="{{showClearDataModal}}" class="clear-data-modal">
+    <view class="clear-data-modal-content">
+      <view class="clear-data-modal-title">确认清除</view>
+      <view class="clear-data-content">
+        <text class="clear-data-text">这将清除所有数据，包括已尝试的食物记录。此操作不可恢复。</text>
+        <view class="countdown-section">
+          <text class="countdown-text">请仔细阅读后确认：</text>
+          <text class="countdown-number">{{clearDataCountdown}}s</text>
+        </view>
+      </view>
+      <view class="clear-data-buttons">
+        <button class="btn-secondary clear-data-cancel-btn" bindtap="onCancelClearData">取消</button>
+        <button 
+          class="btn-danger clear-data-confirm-btn" 
+          bindtap="onConfirmClearData"
+          disabled="{{clearDataCountdown > 0}}"
+        >
+          {{clearDataCountdown > 0 ? '请等待' + clearDataCountdown + 's' : '确认清除'}}
+        </button>
+      </view>
     </view>
   </view>
   

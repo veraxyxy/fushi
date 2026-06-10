@@ -1,5 +1,5 @@
 // 解析食物库.md内容为foods数组
-const { parseFoodLibraryMd, foodlibraryMd } = require('../../utils/weekUtil.js');
+const { parseFoodLibraryMd, foodlibraryMd, getCurrentPlanFoods } = require('../../utils/weekUtil.js');
 
 const categoryColorMap = {
   '蛋白质': '#ffeaea',
@@ -182,12 +182,12 @@ function getTriedFlag() {
 function getTriedFoodsAndAllergy() {
   const triedFoods = wx.getStorageSync('triedFoods') || [];
   const foodReactions = wx.getStorageSync('foodReactions') || {};
-  const foodDates = wx.getStorageSync('foodDates') || {};
+  const allergyDates = wx.getStorageSync('allergyDates') || {};
   const allergyMap = {};
   // 只要过敏且有日期，才加入allergyMap
   triedFoods.forEach(f => {
-    if (foodReactions[f] === '过敏' && foodDates[f]) {
-      allergyMap[f] = foodDates[f];
+    if (foodReactions[f] === '过敏' && allergyDates[f]) {
+      allergyMap[f] = allergyDates[f];
     }
   });
   // 只要在 triedFoods 里，默认都要排除，除非是过敏且有日期的，允许90天后重新出现
@@ -286,10 +286,16 @@ Page({
   data: {
     year: 2023,
     month: 7,
-    weekDays: ['日','一','二','三','四','五','六'],
+    weekDays: ['一', '二', '三', '四', '五', '六', '日'],
     calendarDays: [],
     showFoodPicker: false,
-    selectedFood: ''
+    selectedFood: '',
+    // 添加触摸滑动相关数据
+    touchStartX: 0,
+    touchStartY: 0,
+    touchEndX: 0,
+    touchEndY: 0,
+    isSwiping: false
   },
   onLoad() {
     const today = new Date();
@@ -304,35 +310,55 @@ Page({
     const { year, month } = this.data;
     this.generateCalendar(year, month);
   },
+  
+  // 添加触摸事件处理
+  onTouchStart(e) {
+    this.setData({
+      touchStartX: e.touches[0].clientX,
+      touchStartY: e.touches[0].clientY,
+      isSwiping: false
+    });
+  },
+  
+  onTouchEnd(e) {
+    if (this.data.isSwiping) return; // 如果已经在滑动中，忽略此次触摸
+    
+    this.setData({
+      touchEndX: e.changedTouches[0].clientX,
+      touchEndY: e.changedTouches[0].clientY
+    });
+    this.handleSwipe();
+  },
+  
+  handleSwipe() {
+    const { touchStartX, touchStartY, touchEndX, touchEndY } = this.data;
+    const deltaX = touchEndX - touchStartX;
+    const deltaY = touchEndY - touchStartY;
+    
+    // 判断是否为水平滑动（水平距离大于垂直距离，且水平距离超过60px）
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 60) {
+      this.setData({ isSwiping: true });
+      
+      if (deltaX > 0) {
+        // 向右滑动，显示上个月
+        this.onPrevMonth();
+      } else {
+        // 向左滑动，显示下个月
+        this.onNextMonth();
+      }
+      
+      // 延迟重置滑动状态，避免快速连续滑动
+      setTimeout(() => {
+        this.setData({ isSwiping: false });
+      }, 300);
+    }
+  },
   generateCalendar(year, month) {
     const today = new Date();
-    // 1. 读取triedFlag、triedFoods、过敏信息
-    const triedFlag = getTriedFlag();
-    const { triedFoods, allergyMap } = getTriedFoodsAndAllergy();
     
-    // 2. 检查是否需要重新生成排敏计划
-    let planFoods = wx.getStorageSync('planFoods') || [];
-    const customFoods = wx.getStorageSync('customFoods') || [];
-    const lastCustomFoodsCount = wx.getStorageSync('lastCustomFoodsCount') || 0;
-    
-    // 如果自定义食物数量发生变化，或者没有计划，则重新生成
-    if (planFoods.length === 0 || customFoods.length !== lastCustomFoodsCount) {
-      // 生成新的排敏计划，包含自定义食物
-      const fullPlan = getFullPlanWithCustomFoods();
-      if (!triedFlag) {
-        for (let i = 0; i < 3; i++) {
-          planFoods.push({ food: '米粉', cat: '谷物', subcat: '' });
-        }
-        const smartPlan = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, year, month);
-        planFoods = planFoods.concat(smartPlan);
-      } else {
-        planFoods = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, year, month);
-      }
-      // 保存到本地存储
-      wx.setStorageSync('planFoods', planFoods);
-      wx.setStorageSync('lastCustomFoodsCount', customFoods.length);
-    }
-    // 后续都用planFoods，不要再覆盖
+
+    // 1. 读取排敏计划（与首页/每周食谱共用 weekUtil 缓存逻辑）
+    const planFoods = getCurrentPlanFoods(year, month);
     
     // 3. 读取历史记录
     const historyList = wx.getStorageSync('historyList') || [];
@@ -342,12 +368,16 @@ Page({
         historyMap[item.date] = item;
       }
     });
+    console.log('历史记录:', historyList);
+    console.log('历史记录Map:', historyMap);
     
-    // 4. 渲染日历
+    // 4. 渲染日历 - 直接使用history.js的正确逻辑
     const firstDay = new Date(year, month - 1, 1);
-    const firstWeekDay = firstDay.getDay();
-    const daysInMonth = new Date(year, month, 0).getDate();
-    let days = [];
+    const lastDay = new Date(year, month, 0);
+    const mondayOffset = (firstDay.getDay() + 6) % 7;
+    const startDate = new Date(firstDay);
+    startDate.setDate(firstDay.getDate() - mondayOffset);
+    const days = [];
     
     // 获取排敏计划起始日
     let planStart = wx.getStorageSync('planStart');
@@ -358,34 +388,31 @@ Page({
     }
     const planStartDate = new Date(planStart.replace(/-/g, '/'));
     
-    // 计算需要显示的总格子数（包括上月补齐的空格）
-    const totalCells = Math.ceil((firstWeekDay + daysInMonth) / 7) * 7;
+    // 计算需要显示的总天数（使用history.js的逻辑）
+    const totalDays = Math.ceil((lastDay.getDate() + mondayOffset) / 7) * 7;
     
     // 生成所有格子
-    for (let i = 0; i < totalCells; i++) {
-      const dayOfWeek = i % 7;
-      const weekIndex = Math.floor(i / 7);
-      const dayInWeek = i - (weekIndex * 7);
+    for (let i = 0; i < totalDays; i++) {
+      const currentDate = new Date(startDate);
+      currentDate.setDate(startDate.getDate() + i);
+      const isCurrentMonth = currentDate.getFullYear() === year && currentDate.getMonth() === month - 1;
       
-      // 计算实际日期
-      const actualDay = i - firstWeekDay + 1;
-      
-      if (actualDay < 1 || actualDay > daysInMonth) {
-        // 不属于当月的格子，设置为隐藏
+      if (!isCurrentMonth) {
+        // 不属于当月的格子，添加空白占位符（与history.js保持一致）
         days.push({
-          day: actualDay,
+          day: '',
           isCurrentMonth: false,
-          type: 'other',
+          type: 'other-month',
           bgColor: 'transparent',
-          isHidden: true
+          isHidden: false
         });
       } else {
         // 当月的格子
-        const gridDate = new Date(year, month - 1, actualDay);
+        const gridDate = new Date(year, month - 1, currentDate.getDate());
         let type = 'none';
         let food = '';
         let bgColor = '#f4f4f4';
-        let isToday = year === today.getFullYear() && month === today.getMonth() + 1 && actualDay === today.getDate();
+        let isToday = year === today.getFullYear() && month === today.getMonth() + 1 && currentDate.getDate() === today.getDate();
         let subcat = '';
         let cat = '';
         let reaction = '';
@@ -397,7 +424,7 @@ Page({
         
         // 1. 判断是否为今天以前
         const isBeforeToday = gridDate < new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const dateStr = `${month}月${actualDay}日`;
+        const dateStr = `${month}月${currentDate.getDate()}日`;
         
         if (isBeforeToday) {
           // 先查历史记录
@@ -426,7 +453,7 @@ Page({
         }
         
         days.push({
-          day: actualDay,
+          day: currentDate.getDate(),
           isCurrentMonth: true,
           isToday,
           type,
@@ -441,6 +468,8 @@ Page({
         });
       }
     }
+    
+
     
     this.setData({ calendarDays: days });
   },
@@ -476,10 +505,10 @@ Page({
   },
   onCellTap(e) {
     const item = e.currentTarget.dataset.item;
-    if (item.type === 'none') {
-      wx.navigateTo({ url: '/pages/plan/plan' });
-    } else if (item.type === 'normal' || item.type === 'today' || item.type === 'plan') {
-      // 今天及未来日期，可以更换食物
+    console.log('点击日期:', item);
+    
+    // 只允许点击今天及未来日期来切换排敏食物
+    if (item.type === 'normal' || item.type === 'today' || item.type === 'plan') {
       this.showFoodPicker(item);
     }
   },
@@ -534,13 +563,22 @@ Page({
   // 更新排敏计划中的食物
   updatePlanFood(globalIdx, newFood) {
     const planFoods = wx.getStorageSync('planFoods') || [];
+    
+    // 确保 globalIdx 是有效的
+    if (globalIdx < 0) {
+      console.error('Invalid globalIdx:', globalIdx);
+      return;
+    }
+    
     // 记录原食物
-    const oldFood = planFoods[globalIdx] ? planFoods[globalIdx].food : '';
+    const oldFood = planFoods[globalIdx] && planFoods[globalIdx].food ? planFoods[globalIdx].food : '';
+    
     // 确保数组长度足够
     const maxLength = Math.max(planFoods.length, globalIdx + 3);
     for (let i = planFoods.length; i < maxLength; i++) {
       planFoods.push({ food: '', cat: '', subcat: '' });
     }
+    
     // 先把当前3天换成newFood
     for (let i = 0; i < 3; i++) {
       if (globalIdx + i < planFoods.length) {
@@ -551,7 +589,9 @@ Page({
         };
       }
     }
+    
     wx.setStorageSync('planFoods', planFoods);
+    
     // 只做周期互换
     this.regeneratePlanWithoutDuplicates(planFoods, newFood, globalIdx, oldFood);
   },
@@ -562,21 +602,28 @@ Page({
     // 2. 查找后面第一个newFood连续3天的周期
     let found = false;
     for (let i = globalIdx + 3; i <= planFoods.length - 3; i++) {
-      if (
-        planFoods[i].food === newFood &&
-        planFoods[i + 1].food === newFood &&
-        planFoods[i + 2].food === newFood
-      ) {
-        // 找到后，把这3天换成oldFood
-        for (let j = 0; j < 3; j++) {
-          planFoods[i + j] = {
-            food: oldFood,
-            cat: getFoodCategory(oldFood),
-            subcat: ''
-          };
+      // 检查数组边界和对象存在性
+      if (i >= 0 && i < planFoods.length && 
+          i + 1 >= 0 && i + 1 < planFoods.length && 
+          i + 2 >= 0 && i + 2 < planFoods.length &&
+          planFoods[i] && planFoods[i + 1] && planFoods[i + 2]) {
+        
+        if (
+          planFoods[i].food === newFood &&
+          planFoods[i + 1].food === newFood &&
+          planFoods[i + 2].food === newFood
+        ) {
+          // 找到后，把这3天换成oldFood
+          for (let j = 0; j < 3; j++) {
+            planFoods[i + j] = {
+              food: oldFood,
+              cat: getFoodCategory(oldFood),
+              subcat: ''
+            };
+          }
+          found = true;
+          break;
         }
-        found = true;
-        break;
       }
     }
     wx.setStorageSync('planFoods', planFoods);
@@ -607,12 +654,7 @@ Page({
       selectedFood: ''
     });
   },
-  onPastAdd(e) {
-    const day = e.currentTarget.dataset.day;
-    const { year, month } = this.data;
-    const dateStr = `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
-    wx.navigateTo({ url: `/pages/plan/plan?date=${dateStr}` });
-  },
+  // 移除onPastAdd方法，不再支持添加食物
   onConfirmFoodSelection() {
     const { selectedFood } = this.data;
     const { targetItem } = this.data.foodPickerData;

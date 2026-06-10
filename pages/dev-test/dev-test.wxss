@@ -1,0 +1,197 @@
+.dev-test-page {
+  padding: 32rpx 32rpx 80rpx;
+  background: #FFF9F5;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.page-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+}
+
+.hint {
+  font-size: 26rpx;
+  color: #999;
+  line-height: 1.6;
+  margin-bottom: 32rpx;
+}
+
+.section {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin-bottom: 28rpx;
+  box-shadow: 0 2rpx 16rpx #e0e0e044;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+}
+
+.persona-list {
+  margin-bottom: 20rpx;
+}
+
+.persona-card {
+  border: 2rpx solid #eee;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.persona-card.active {
+  border-color: #DFFD49;
+  background: #fcfff0;
+}
+
+.persona-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.persona-desc {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+.btn-primary {
+  background: #DFFD49;
+  color: #333;
+  border-radius: 28rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.btn-secondary {
+  background: #f5f5f5;
+  color: #333;
+  border-radius: 28rpx;
+  font-size: 28rpx;
+}
+
+.current-tag {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #2e7d32;
+}
+
+.summary {
+  margin: 20rpx 0 12rpx;
+}
+
+.summary-text.pass {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.summary-text.fail {
+  color: #c62828;
+  font-weight: 600;
+}
+
+.result-list {
+  margin-top: 8rpx;
+}
+
+.result-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+  font-size: 24rpx;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.result-id {
+  width: 100rpx;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.result-body {
+  flex: 1;
+}
+
+.result-name {
+  font-weight: 500;
+  margin-bottom: 4rpx;
+}
+
+.result-msg {
+  color: #666;
+  line-height: 1.4;
+}
+
+.result-status {
+  width: 48rpx;
+  text-align: right;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.result-item.pass .result-status {
+  color: #2e7d32;
+}
+
+.result-item.fail .result-status {
+  color: #c62828;
+}
+
+.result-item.skipped .result-status {
+  color: #999;
+}
+
+.manual-module {
+  margin-bottom: 24rpx;
+}
+
+.manual-module-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 12rpx;
+  color: #333;
+}
+
+.manual-case {
+  background: #fafafa;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.manual-id {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 6rpx;
+}
+
+.manual-persona {
+  font-size: 22rpx;
+  color: #7a5b2e;
+  margin-bottom: 6rpx;
+}
+
+.manual-steps {
+  font-size: 26rpx;
+  line-height: 1.5;
+  margin-bottom: 6rpx;
+}
+
+.manual-expect {
+  font-size: 24rpx;
+  color: #2e7d32;
+  line-height: 1.4;
+}
+
+.back-btn {
+  margin-top: 8rpx;
+}

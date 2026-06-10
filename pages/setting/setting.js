@@ -5,14 +5,17 @@ Page({
     gender: 'male',
     planStart: '',
     showHelpModal: false,
+    showClearDataModal: false, // 添加清除数据弹窗状态
+    clearDataCountdown: 5, // 倒计时秒数
     mealOptions: [
-      { value: 'breakfast', label: '早餐', checked: true },
-      { value: 'lunch', label: '午餐', checked: true },
-      { value: 'dinner', label: '晚餐', checked: true },
-      { value: 'snack', label: '加餐', checked: true },
+      { value: 'breakfast', label: '早餐', checked: false },
+      { value: 'lunch', label: '午餐', checked: false },
+      { value: 'dinner', label: '晚餐', checked: false },
+      { value: 'snack', label: '加餐', checked: false },
       { value: 'snack2', label: '加餐2', checked: false }
     ]
   },
+  
   onLoad() {
     // 读取本地数据
     const babyName = wx.getStorageSync('babyName') || '';
@@ -20,11 +23,19 @@ Page({
     const gender = wx.getStorageSync('gender') || 'male';
     const planStart = wx.getStorageSync('planStart') || '';
     
-    // 读取餐次设置
-    const savedMeals = wx.getStorageSync('selectedMeals') || ['breakfast', 'lunch', 'dinner', 'snack'];
+    // 计算宝宝月龄
+    const months = this.calculateMonths(birthday);
+    
+    // 根据月龄设置默认餐次
+    const defaultMeals = this.getDefaultMealsByAge(months);
+    
+    // 读取餐次设置，如果没有保存过则使用默认值
+    const savedMeals = wx.getStorageSync('selectedMeals');
+    const mealsToUse = savedMeals || defaultMeals;
+    
     const mealOptions = this.data.mealOptions.map(item => ({
       ...item,
-      checked: savedMeals.includes(item.value)
+      checked: mealsToUse.includes(item.value)
     }));
     
     this.setData({ babyName, birthday, gender, planStart, mealOptions });
@@ -84,6 +95,10 @@ Page({
     const selectedMeals = this.data.mealOptions
       .filter(item => item.checked)
       .map(item => item.value);
+    if (selectedMeals.length === 0) {
+      wx.showToast({ title: '请至少选择一个餐次', icon: 'none' });
+      return;
+    }
     wx.setStorageSync('selectedMeals', selectedMeals);
     
     wx.showToast({ 
@@ -93,30 +108,12 @@ Page({
     });
     
     setTimeout(() => {
-      wx.navigateBack();
+      wx.reLaunch({ url: '/pages/home/home' }); // 跳转到home页面
     }, 1000);
   },
   onClearData() {
-    wx.showModal({
-      title: '确认清除',
-      content: '这将清除所有数据，包括已尝试的食物记录。此操作不可恢复。',
-      confirmText: '确认清除',
-      confirmColor: '#d32f2f',
-      success: (res) => {
-        if (res.confirm) {
-          // 清除所有数据
-          wx.clearStorageSync();
-          wx.showToast({ 
-            title: '数据已清除', 
-            icon: 'success', 
-            duration: 1500 
-          });
-          setTimeout(() => {
-            wx.reLaunch({ url: '/pages/welcome/welcome' });
-          }, 1500);
-        }
-      }
-    });
+    this.setData({ showClearDataModal: true });
+    this.startClearDataCountdown();
   },
   
   onShowHelp() {
@@ -127,6 +124,26 @@ Page({
     this.setData({ showHelpModal: false });
   },
   
+  onCloseClearDataModal() {
+    if (this._clearDataTimer) {
+      clearInterval(this._clearDataTimer);
+      this._clearDataTimer = null;
+    }
+    this.setData({ showClearDataModal: false, clearDataCountdown: 5 });
+  },
+  
+  onCancelClearData() {
+    if (this._clearDataTimer) {
+      clearInterval(this._clearDataTimer);
+      this._clearDataTimer = null;
+    }
+    this.setData({ showClearDataModal: false, clearDataCountdown: 5 });
+  },
+  
+  onOpenDevTest() {
+    wx.navigateTo({ url: '/pages/dev-test/dev-test' });
+  },
+
   onFeedbackBug() {
     wx.showModal({
       title: '反馈bug',
@@ -149,5 +166,74 @@ Page({
         }
       }
     });
+  },
+  
+  // 计算宝宝月龄
+  calculateMonths(birthday) {
+    if (!birthday) return 0;
+    
+    const birthDate = new Date(birthday.replace(/-/g, '/'));
+    const today = new Date();
+    
+    const yearDiff = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    let months = yearDiff * 12 + monthDiff;
+    
+    // 如果还没到生日月份，减去1个月
+    if (today.getDate() < birthDate.getDate()) {
+      months--;
+    }
+    
+    return Math.max(0, months);
+  },
+  
+  // 根据月龄设置默认餐次
+  getDefaultMealsByAge(months) {
+    if (months < 6) {
+      // 6个月以下：只吃早餐
+      return ['breakfast'];
+    } else if (months < 7) {
+      // 6个月：只勾选早餐
+      return ['breakfast'];
+    } else if (months < 9) {
+      // 7-8个月：早餐 + 午餐 + 加餐
+      return ['breakfast', 'lunch', 'snack'];
+    } else if (months < 12) {
+      // 9-12个月：早餐 + 午餐 + 加餐
+      return ['breakfast', 'lunch', 'snack'];
+    } else {
+      // 1岁以上：全部勾选
+      return ['breakfast', 'lunch', 'dinner', 'snack', 'snack2'];
+    }
+  },
+
+  startClearDataCountdown() {
+    this.setData({ clearDataCountdown: 5 });
+    // 清除之前可能存在的定时器
+    if (this._clearDataTimer) clearInterval(this._clearDataTimer);
+    this._clearDataTimer = setInterval(() => {
+      const currentCountdown = this.data.clearDataCountdown;
+      if (currentCountdown > 0) {
+        this.setData({ clearDataCountdown: currentCountdown - 1 });
+      } else {
+        clearInterval(this._clearDataTimer);
+        this._clearDataTimer = null;
+      }
+    }, 1000);
+  },
+  
+  onConfirmClearData() {
+    // 用户手动确认清除数据
+    wx.clearStorageSync();
+    wx.showToast({ 
+      title: '数据已清除', 
+      icon: 'success', 
+      duration: 1500 
+    });
+    setTimeout(() => {
+      wx.reLaunch({ url: '/pages/welcome/welcome' });
+    }, 1500);
+    this.setData({ showClearDataModal: false });
   }
 }); 

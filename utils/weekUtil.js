@@ -80,8 +80,32 @@ function getAllFoods() {
   return allFoods;
 }
 
+// 按月龄推荐的主食形态
+function getMealForms(babyMonth) {
+  if (babyMonth <= 6) {
+    return ['米糊'];
+  } else if (babyMonth <= 8) {
+    // 7-8月：米糊和粥为主，偶尔碎碎面
+    return ['米糊', '粥', '米糊', '粥', '碎碎面', '米糊', '粥'];
+  } else if (babyMonth <= 10) {
+    // 9-10月：粥/面条/蒸糕
+    return ['粥', '面条', '蒸糕', '粥', '面条', '蒸糕', '粥'];
+  } else if (babyMonth <= 12) {
+    // 11-12月：粥/面条/蒸糕/松饼/烩饭
+    return ['松饼', '烩饭', '面条', '蒸糕', '烩饭', '粥', '面条'];
+  } else {
+    // 1岁+：更多样化
+    return ['松饼', '烩饭', '面条', '蒸糕', '馄饨', '烩饭', '面条'];
+  }
+}
+
+// 从分类数组中轮流取值
+function pickFrom(arr, seed) {
+  if (!arr || !arr.length) return '';
+  return arr[seed % arr.length];
+}
+
 function generateWeekMenu(planFoodsArg) {
-  // week 页原有 generateWeekMenu 逻辑，依赖 getPlanStart、getFoodCategory
   const getCurrentPlanFoods = module.exports.getCurrentPlanFoods;
   const getBabyMonth = function() {
     const birthday = wx.getStorageSync('birthday');
@@ -101,162 +125,106 @@ function generateWeekMenu(planFoodsArg) {
     if (foodCatMap[cat]) foodCatMap[cat].push(food);
     else foodCatMap['其他'].push(food);
   });
+  // 合并蛋白质和海鲜为荤菜池
+  const meatPool = [].concat(foodCatMap['蛋白质'], foodCatMap['海鲜']);
+  const vegePool = foodCatMap['蔬菜'];
+  const fruitPool = foodCatMap['水果'];
+  const dairyPool = foodCatMap['乳制品'];
+  const grainPool = foodCatMap['谷物'];
+
   const planStart = module.exports.getPlanStart();
   const today = new Date();
   today.setHours(0,0,0,0);
   const todayOffset = Math.floor((today - planStart) / (1000*60*60*24));
-  // 优先用传入的planFoodsArg，否则用getCurrentPlanFoods
   const planFoods = planFoodsArg && planFoodsArg.length ? planFoodsArg : getCurrentPlanFoods();
   const week = [];
   const babyMonth = getBabyMonth();
-  
+
+  // 构建一餐：蛋白质+蔬菜+主食形态，如"鸡肉胡萝卜粥"
+  // excludeMeats/excludeVeges: 本天已用过的食材，避免重复
+  function buildMeal(form, meatSeed, vegeSeed, excludeMeats, excludeVeges) {
+    let meat = pickFrom(meatPool, meatSeed);
+    let vege = pickFrom(vegePool, vegeSeed);
+    // 如果和已用食材重复，尝试偏移取下一个
+    if (meat && excludeMeats && excludeMeats.includes(meat) && meatPool.length > 1) {
+      for (let t = 1; t < meatPool.length; t++) {
+        const candidate = pickFrom(meatPool, meatSeed + t);
+        if (!excludeMeats.includes(candidate)) { meat = candidate; break; }
+      }
+    }
+    if (vege && excludeVeges && excludeVeges.includes(vege) && vegePool.length > 1) {
+      for (let t = 1; t < vegePool.length; t++) {
+        const candidate = pickFrom(vegePool, vegeSeed + t);
+        if (!excludeVeges.includes(candidate)) { vege = candidate; break; }
+      }
+    }
+    const parts = [meat, vege].filter(Boolean).join('');
+    if (parts) return { text: parts + form, meat, vege };
+    return { text: form || '-', meat: '', vege: '' };
+  }
+
+  const mealForms = getMealForms(babyMonth);
+
   for (let i = 0; i < 7; i++) {
-    // 正确计算日期
     const currentDate = new Date(today);
     currentDate.setDate(today.getDate() + i);
     const month = currentDate.getMonth() + 1;
     const date = currentDate.getDate();
-    
-    // 正确计算星期
     const dayNames = ['周日','周一','周二','周三','周四','周五','周六'];
-    const dayIndex = currentDate.getDay();
-    const dayName = dayNames[dayIndex];
-    
+    const dayName = dayNames[currentDate.getDay()];
     let menu = { day: dayName, date: `${month}月${date}日` };
     const idx = todayOffset + i;
-    
-    // calendar 新食物
+
+    // 当天排敏新食物
     let calendarFood = '';
     if (planFoods && planFoods[idx] && planFoods[idx].food) {
       calendarFood = planFoods[idx].food;
     }
-    
+
+    const form = mealForms[i % mealForms.length];
+    // 不同餐次用不同做法偏移，避免一天三顿都是粥
+    const form2 = mealForms[(i + 3) % mealForms.length];
+    const form3 = mealForms[(i + 5) % mealForms.length];
+
     if (babyMonth <= 6) {
-      // 6个月：每天1顿辅食，添加1种食物
-      menu.breakfast = calendarFood || safeFoods[i % safeFoods.length] || '-';
+      // 6个月：1顿辅食（纯米糊或加排敏食物）
+      const mainFood = calendarFood || pickFrom(grainPool, i) || '米糊';
+      menu.breakfast = mainFood;
       menu.lunch = '';
       menu.dinner = '';
       menu.snack = '';
       menu.snack2 = '';
     } else if (babyMonth <= 8) {
-      // 7-8个月：2顿正餐+1顿加餐，每顿正餐需要"粥"+蛋白质+蔬菜+水果
-      // 早餐
-      let breakfastArr = [];
-      ['谷物','蛋白质','蔬菜','水果'].forEach(cat => {
-        const arr = foodCatMap[cat];
-        if (arr.length) breakfastArr.push(arr[i % arr.length]);
-      });
-      // 午餐
-      let lunchArr = [];
-      ['谷物','蛋白质','蔬菜','水果'].forEach(cat => {
-        const arr = foodCatMap[cat];
-        if (arr.length) lunchArr.push(arr[(i+1) % arr.length]);
-      });
-      // 加餐
-      const snack = foodCatMap['水果'].length ? foodCatMap['水果'][(i+2) % foodCatMap['水果'].length] : 
-                   (safeFoods.length ? safeFoods[(i+3) % safeFoods.length] : '');
-      
-      menu.breakfast = calendarFood || breakfastArr.filter(Boolean).join('+') || '-';
-      menu.lunch = lunchArr.filter(Boolean).join('+') || '-';
-      menu.dinner = '';
-      menu.snack = snack || '-';
+      // 7-8月：早上喝奶，午餐+晚餐各一顿辅食，加餐水果
+      menu.breakfast = '喝奶';
+      const lunch = buildMeal(form, i, i, [], []);
+      menu.lunch = lunch.text;
+      const dinner = buildMeal(form2, i+1, i+2, [lunch.meat], [lunch.vege]);
+      menu.dinner = dinner.text;
+      if (calendarFood) {
+        if (i % 2 === 0) menu.lunch += '+' + calendarFood;
+        else menu.dinner += '+' + calendarFood;
+      }
+      menu.snack = pickFrom(fruitPool, i+2) || '-';
       menu.snack2 = '';
-    } else if (babyMonth <= 12) {
-      // 9-12个月：3顿正餐+2顿加餐，每顿正餐需要"粥/饭"+蛋白质+蔬菜
-      // 早餐
-      let breakfastArr = [];
-      // 确保包含粥/饭
-      if (foodCatMap['谷物'].length) {
-        breakfastArr.push(foodCatMap['谷物'][i % foodCatMap['谷物'].length]);
-      }
-      // 添加蛋白质和蔬菜
-      ['蛋白质','蔬菜'].forEach(cat => {
-        const arr = foodCatMap[cat];
-        if (arr.length) breakfastArr.push(arr[i % arr.length]);
-      });
-      // 午餐
-      let lunchArr = [];
-      // 确保包含粥/饭
-      if (foodCatMap['谷物'].length) {
-        lunchArr.push(foodCatMap['谷物'][(i+1) % foodCatMap['谷物'].length]);
-      }
-      // 添加蛋白质和蔬菜
-      ['蛋白质','蔬菜'].forEach(cat => {
-        const arr = foodCatMap[cat];
-        if (arr.length) lunchArr.push(arr[(i+1) % arr.length]);
-      });
-      // 晚餐
-      let dinnerArr = [];
-      // 确保包含粥/饭
-      if (foodCatMap['谷物'].length) {
-        dinnerArr.push(foodCatMap['谷物'][(i+2) % foodCatMap['谷物'].length]);
-      }
-      // 添加蛋白质和蔬菜
-      ['蛋白质','蔬菜'].forEach(cat => {
-        const arr = foodCatMap[cat];
-        if (arr.length) dinnerArr.push(arr[(i+2) % arr.length]);
-      });
-      // 加餐1
-      const snack1 = foodCatMap['水果'].length ? foodCatMap['水果'][(i+3) % foodCatMap['水果'].length] : 
-                    (safeFoods.length ? safeFoods[(i+4) % safeFoods.length] : '');
-      // 加餐2
-      const snack2 = foodCatMap['乳制品'].length ? foodCatMap['乳制品'][i % foodCatMap['乳制品'].length] : 
-                    (foodCatMap['水果'].length ? foodCatMap['水果'][(i+4) % foodCatMap['水果'].length] : '');
-      
-      menu.breakfast = calendarFood || breakfastArr.filter(Boolean).join('+') || '-';
-      menu.lunch = lunchArr.filter(Boolean).join('+') || '-';
-      menu.dinner = dinnerArr.filter(Boolean).join('+') || '-';
-      menu.snack = snack1 || '-';
-      menu.snack2 = snack2 || '-';
     } else {
-      // 1-2岁：3顿正餐+2顿加餐，每顿正餐需要"粥/饭"+蛋白质+蔬菜
-      // 早餐
-      let breakfastArr = [];
-      // 确保包含粥/饭
-      if (foodCatMap['谷物'].length) {
-        breakfastArr.push(foodCatMap['谷物'][i % foodCatMap['谷物'].length]);
+      // 9月+：三顿正餐+加餐，每餐不同食材
+      const bk = buildMeal(form, i, i, [], []);
+      menu.breakfast = bk.text;
+      const lc = buildMeal(form2, i+2, i+3, [bk.meat], [bk.vege]);
+      menu.lunch = lc.text;
+      const dn = buildMeal(form3, i+4, i+1, [bk.meat, lc.meat], [bk.vege, lc.vege]);
+      menu.dinner = dn.text;
+      if (calendarFood) {
+        const slot = i % 3;
+        if (slot === 0) menu.breakfast += '+' + calendarFood;
+        else if (slot === 1) menu.lunch += '+' + calendarFood;
+        else menu.dinner += '+' + calendarFood;
       }
-      // 添加蛋白质和蔬菜
-      ['蛋白质','蔬菜'].forEach(cat => {
-        const arr = foodCatMap[cat];
-        if (arr.length) breakfastArr.push(arr[i % arr.length]);
-      });
-      // 午餐
-      let lunchArr = [];
-      // 确保包含粥/饭
-      if (foodCatMap['谷物'].length) {
-        lunchArr.push(foodCatMap['谷物'][(i+1) % foodCatMap['谷物'].length]);
-      }
-      // 添加蛋白质和蔬菜
-      ['蛋白质','蔬菜'].forEach(cat => {
-        const arr = foodCatMap[cat];
-        if (arr.length) lunchArr.push(arr[(i+1) % arr.length]);
-      });
-      // 晚餐
-      let dinnerArr = [];
-      // 确保包含粥/饭
-      if (foodCatMap['谷物'].length) {
-        dinnerArr.push(foodCatMap['谷物'][(i+2) % foodCatMap['谷物'].length]);
-      }
-      // 添加蛋白质和蔬菜
-      ['蛋白质','蔬菜'].forEach(cat => {
-        const arr = foodCatMap[cat];
-        if (arr.length) dinnerArr.push(arr[(i+2) % arr.length]);
-      });
-      // 加餐1
-      const snack1 = foodCatMap['水果'].length ? foodCatMap['水果'][(i+3) % foodCatMap['水果'].length] : 
-                    (safeFoods.length ? safeFoods[(i+4) % safeFoods.length] : '');
-      // 加餐2
-      const snack2 = foodCatMap['乳制品'].length ? foodCatMap['乳制品'][i % foodCatMap['乳制品'].length] : 
-                    (foodCatMap['水果'].length ? foodCatMap['水果'][(i+4) % foodCatMap['水果'].length] : '');
-      
-      menu.breakfast = calendarFood || breakfastArr.filter(Boolean).join('+') || '-';
-      menu.lunch = lunchArr.filter(Boolean).join('+') || '-';
-      menu.dinner = dinnerArr.filter(Boolean).join('+') || '-';
-      menu.snack = snack1 || '-';
-      menu.snack2 = snack2 || '-';
+      menu.snack = pickFrom(fruitPool, i+3) || '-';
+      menu.snack2 = pickFrom(dairyPool, i) || pickFrom(fruitPool, i+5) || '-';
     }
-    
+
     week.push(menu);
   }
   return week;

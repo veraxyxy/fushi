@@ -1,7 +1,7 @@
 {
   "pages": [
+    "pages/home/home",
     "pages/welcome/welcome",
-    "pages/assessment/assessment",
     "pages/plan/plan",
     "pages/taste/taste",
     "pages/list/list",
@@ -9,15 +9,12 @@
     "pages/today/today",
     "pages/week/week",
     "pages/calendar/calendar",
-    "pages/card/card",
     "pages/card1/card1",
-    "pages/food/food",
     "pages/food1/food1",
-    "pages/add/add",
     "pages/setting/setting",
     "pages/tried/tried",
-    "pages/home/home",
-    "pages/index/index"
+    "pages/history/history",
+    "pages/dev-test/dev-test"
   ],
   "window": {
     "backgroundTextStyle": "light",

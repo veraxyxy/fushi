@@ -1,0 +1,70 @@
+<view class="dev-test-page">
+  <view class="page-title">测试工具</view>
+  <view class="hint">选择测试角色写入本地数据，再运行自动化用例或按手册逐项验收。</view>
+
+  <view class="section">
+    <view class="section-title">测试角色</view>
+    <view class="persona-list">
+      <view
+        class="persona-card {{currentPersonaId === item.id ? 'active' : ''}}"
+        wx:for="{{personas}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onSelectPersona"
+      >
+        <view class="persona-name">{{item.name}}</view>
+        <view class="persona-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <button class="btn-primary" bindtap="onApplyPersona" disabled="{{!currentPersonaId}}">
+      加载选中角色
+    </button>
+    <view class="current-tag" wx:if="{{appliedPersonaName}}">
+      当前已加载：{{appliedPersonaName}}
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">自动化测试</view>
+    <button class="btn-primary" bindtap="onRunAutoTests" disabled="{{!appliedPersonaId}}">
+      运行自动化用例
+    </button>
+    <view class="summary" wx:if="{{testSummary}}">
+      <text class="summary-text {{testSummary.allPassed ? 'pass' : 'fail'}}">
+        {{testSummary.passed}}/{{testSummary.total}} 通过
+        <text wx:if="{{testSummary.skipped}}">（跳过 {{testSummary.skipped}}）</text>
+      </text>
+    </view>
+    <view class="result-list" wx:if="{{testResults.length}}">
+      <view
+        class="result-item {{item.skipped ? 'skipped' : (item.pass ? 'pass' : 'fail')}}"
+        wx:for="{{testResults}}"
+        wx:key="id"
+      >
+        <view class="result-id">{{item.id}}</view>
+        <view class="result-body">
+          <view class="result-name">{{item.name}}</view>
+          <view class="result-msg">{{item.message}}</view>
+        </view>
+        <view class="result-status">
+          {{item.skipped ? '跳过' : (item.pass ? '✓' : '✗')}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">手动测试用例</view>
+    <view class="manual-module" wx:for="{{manualCases}}" wx:key="module">
+      <view class="manual-module-title">{{item.module}}</view>
+      <view class="manual-case" wx:for="{{item.cases}}" wx:for-item="c" wx:key="id">
+        <view class="manual-id">{{c.id}}</view>
+        <view class="manual-persona" wx:if="{{c.persona}}">推荐角色：{{c.persona}}</view>
+        <view class="manual-steps">{{c.steps}}</view>
+        <view class="manual-expect">预期：{{c.expect}}</view>
+      </view>
+    </view>
+  </view>
+
+  <button class="btn-secondary back-btn" bindtap="onBack">返回设置</button>
+</view>

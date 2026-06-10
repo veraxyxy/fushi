@@ -3,7 +3,8 @@
   left: 0;
   bottom: 0;
   width: 100vw;
-  height: 120rpx;
+  /* 保持底部位置不变，但增加可视高度与底部留白，避免误触 */
+  height: 100rpx;
   background: #fff;
   box-shadow: 0 -2rpx 16rpx #e0e0e033;
   display: flex;
@@ -13,10 +14,14 @@
   z-index: 9999;
   border-top-left-radius: 32rpx;
   border-top-right-radius: 32rpx;
+  /* 仅保留安全区，不额外增加 24rpx 留白，以缩小视觉高度并上移顶边 */
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
 }
+
 .tab-bar-space {
-  height: 120rpx;
+  height: calc(120rpx + env(safe-area-inset-bottom));
 }
+
 .tab-item {
   flex: 1;
   text-align: center;
@@ -27,38 +32,93 @@
   align-items: center;
   justify-content: center;
   position: relative;
+  /* 进一步下移以贴合红框高度 */
+  transform: translateY(33rpx);
+  /* 确保触摸区域足够大 */
+  min-height: 80rpx;
+  min-width: 80rpx;
+  /* 确保触摸事件正常 */
+  pointer-events: auto;
 }
+
 .tab-item.active .tab-icon {
   color: #333;
   font-weight: 700;
 }
+
 .tab-icon {
   font-size: 28rpx;
-  margin-top: 12rpx;
+  margin-top: 6rpx;
 }
+
 .tab-plus {
   flex: none;
-  width: 120rpx;
-  height: 120rpx;
-  margin-top: -36rpx;
+  /* 与底栏同步增大，按钮整体略上移 */
+  width: 148rpx;
+  height: 148rpx;
+  /* 同步下移 */
+  margin-top: -3rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 101;
+  z-index: 10001; /* 提高层级，确保在最上层 */
+  /* 确保触摸区域足够大 */
+  position: relative;
+  /* 确保触摸事件正常 */
+  pointer-events: auto;
+  /* 防止触摸事件被阻止 */
+  touch-action: manipulation;
+  /* 添加触摸反馈 */
+  transition: all 0.1s ease;
 }
+
 .plus-circle {
-  width: 88rpx;
-  height: 88rpx;
+  /* 放大"记录"按钮 */
+  width: 108rpx;
+  height: 108rpx;
   background: #DFFD49;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 2rpx 12rpx #e0e0e0aa;
+  /* 确保触摸区域足够大 */
+  position: relative;
+  z-index: 10002;
+  /* 确保触摸事件正常 */
+  pointer-events: auto;
+  /* 防止触摸事件被阻止 */
+  touch-action: manipulation;
+  /* 添加触摸反馈 */
+  transition: all 0.1s ease;
 }
+
 .plus-icon {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #222;
   font-weight: 700;
   line-height: 1;
-} 
+  /* 确保文字可点击 */
+  pointer-events: none;
+}
+
+/* 记录按钮的hover效果 */
+.tab-plus-hover .plus-circle {
+  background: #e6f97a;
+  transform: scale(0.95);
+  transition: all 0.1s ease;
+}
+
+/* 确保所有tab-item都有触摸反馈 */
+.tab-item:active {
+  opacity: 0.8;
+  transform: translateY(33rpx) scale(0.98);
+  transition: all 0.1s ease;
+}
+
+/* 记录按钮的触摸反馈 */
+.tab-plus:active .plus-circle {
+  background: #e6f97a;
+  transform: scale(0.95);
+  transition: all 0.1s ease;
+}

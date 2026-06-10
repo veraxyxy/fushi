@@ -1,7 +1,7 @@
 <view class="home-container">
   <view class="home-header">
     <view class="card card-baby card-large">
-      <view class="setting-icon" bindtap="onSettingTap">
+      <view class="setting-icon" bindtap="onSettingTap" hover-class="setting-icon-hover">
         <text class="icon">⚙️</text>
         <text class="setting-text">设置</text>
       </view>
@@ -21,16 +21,7 @@
     </view>
     <view class="allergy-tip">点击该食物取消过敏状态</view>
   </view>
-  <view wx:if="{{showAllergyModal}}" class="modal-mask">
-    <view class="modal-box">
-      <view class="modal-title">确认取消过敏？</view>
-      <view class="modal-content">你确定"{{selectedAllergyFood}}"不过敏了吗？</view>
-      <view class="modal-btn-row">
-        <button class="btn-black" bindtap="onCancelAllergyModal">取消</button>
-        <button class="btn-primary" bindtap="onConfirmAllergyModal">确认</button>
-      </view>
-    </view>
-  </view>
+  
   <view class="card card-suggest-green card-large">
     <view class="card-title">今日食谱</view>
     <block wx:if="{{todayMenu}}">
@@ -53,6 +44,18 @@
     <block wx:else>
       <view class="meal-row"><text class="food-item">暂无数据</text></view>
     </block>
+  </view>
+  
+  <button class="history-btn" bindtap="onHistoryTap">查看干饭记录</button>
+  <view wx:if="{{showAllergyModal}}" class="modal-mask">
+    <view class="modal-box">
+      <view class="modal-title">确认取消过敏？</view>
+      <view class="modal-content">你确定"{{selectedAllergyFood}}"不过敏了吗？</view>
+      <view class="modal-btn-row">
+        <button class="btn-black" bindtap="onCancelAllergyModal">取消</button>
+        <button class="btn-primary" bindtap="onConfirmAllergyModal">确认</button>
+      </view>
+    </view>
   </view>
   <view class="tab-bar-space"></view>
   <tab-bar />

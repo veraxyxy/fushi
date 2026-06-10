@@ -98,5 +98,5 @@ page {
 
 /* tab-bar底部适配 */
 .tab-bar-space {
-  height: 120rpx;
-} 
+  height: calc(120rpx + env(safe-area-inset-bottom));
+}

@@ -1,0 +1,134 @@
+<view class="history-container">
+  <view class="history-content">
+    <!-- 顶部行：返回按钮和标题 -->
+    <view class="top-row">
+      <!-- 返回按钮 -->
+      <view class="back-button" bindtap="onBack">
+        <text class="back-icon">‹</text>
+        <text class="back-text">返回</text>
+      </view>
+      
+      <!-- 页面标题 -->
+      <view class="page-title">干饭记录</view>
+    </view>
+
+    <view class="calendar-header">
+      <view class="month-selector">
+        <text class="month-arrow" bindtap="onPrevMonth">‹</text>
+        <text class="month-title">{{currentYear}}年{{currentMonth}}月</text>
+        <text class="month-arrow" bindtap="onNextMonth">›</text>
+      </view>
+    </view>
+
+    <view class="calendar-grid">
+      <!-- 星期标题 -->
+      <view class="week-header">
+        <view class="week-day" wx:for="{{weekDays}}" wx:key="index">{{item}}</view>
+      </view>
+      
+      <!-- 日历格子 -->
+      <view class="calendar-days">
+        <view 
+          class="calendar-day" 
+          wx:for="{{calendarDays}}" 
+          wx:key="index"
+          bindtap="onDayTap"
+          data-date="{{item.date}}"
+          data-has-records="{{item.hasRecords}}"
+        >
+          <text class="day-number">{{item.day}}</text>
+          <view class="day-records" wx:if="{{item.records.length > 0}}">
+            <view 
+              class="food-dot {{record.reaction === '过敏' ? 'allergy' : 'safe'}}" 
+              wx:for="{{item.records}}" 
+              wx:for-item="record" 
+              wx:key="food"
+              wx:if="{{index < 5 || item.showAll}}"
+              data-food="{{record.food}}"
+              data-date="{{record.date}}"
+              data-reaction="{{record.reaction}}"
+              data-note="{{record.note}}"
+              catchtap="onFoodTap"
+              style="background: {{record.bgColor}}; color: {{record.textColor}};"
+            >
+              <!-- 过敏食物显示红点 -->
+              <view wx:if="{{record.reaction === '过敏'}}" class="allergy-dot"></view>
+              <text class="food-name">{{record.food}}</text>
+              <text class="food-note" wx:if="{{record.note}}">📝</text>
+            </view>
+            <view 
+              class="more-foods" 
+              wx:if="{{item.records.length > 5 && !item.showAll}}"
+              catchtap="onShowMoreFoods"
+              data-index="{{index}}"
+            >
+              <text class="more-text">+{{item.records.length - 5}}</text>
+            </view>
+            <view 
+              class="less-foods" 
+              wx:if="{{item.records.length > 5 && item.showAll}}"
+              catchtap="onShowLessFoods"
+              data-index="{{index}}"
+            >
+              <text class="less-text">收起</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 编辑弹窗 -->
+  <view wx:if="{{showEditModal}}" class="edit-modal">
+    <view class="edit-content">
+      <view class="edit-header">
+        <text class="edit-title">编辑记录</text>
+        <text class="close-btn" bindtap="onCancelEdit">×</text>
+      </view>
+      
+      <view class="edit-form">
+        <view class="form-item">
+          <text class="form-label">食物名称</text>
+          <input class="form-input" value="{{selectedFood}}" bindinput="onFoodChange" placeholder="请输入食物名称" maxlength="20" />
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">日期</text>
+          <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+            <view class="date-picker">
+              <text wx:if="{{selectedDate}}">{{selectedDate}}</text>
+              <text wx:else class="placeholder">请选择日期</text>
+            </view>
+          </picker>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">反应</text>
+          <picker mode="selector" range="{{reactionOptions}}" value="{{selectedReaction}}" bindchange="onReactionChange">
+            <view class="reaction-picker">
+              <text wx:if="{{selectedReactionText}}">{{selectedReactionText}}</text>
+              <text wx:else class="placeholder">请选择反应</text>
+            </view>
+          </picker>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">备注</text>
+          <textarea 
+            class="note-input" 
+            value="{{selectedNote}}" 
+            bindinput="onNoteInput" 
+            placeholder="请输入备注内容..."
+            maxlength="200"
+          ></textarea>
+          <text class="note-count">{{selectedNote.length}}/200</text>
+        </view>
+      </view>
+      
+      <view class="edit-actions">
+        <button class="delete-btn" bindtap="onDeleteRecord">删除</button>
+        <button class="confirm-btn" bindtap="onConfirmEdit">确认</button>
+      </view>
+    </view>
+  </view>
+</view> 

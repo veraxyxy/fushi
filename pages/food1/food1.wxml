@@ -1,4 +1,3 @@
-<view style="font-size:20rpx;color:#000;word-break:break-all;">{{ JSON.stringify(groupedFoodsAll) }}</view>
 <view class="food-container">
   <!-- 筛选器 -->
   <view class="filter-container">
@@ -20,9 +19,12 @@
             <view class="foods-row-wrap">
               <view class="foods-row">
                 <block wx:for="{{item.foods}}" wx:key="name">
-                  <view class="food-item-card {{item.status}}">
+                  <view class="food-item-card {{item.status}}" bindlongpress="onFoodLongPress" data-name="{{item.name}}" data-is-custom="{{item.isCustom}}">
                     <view class="food-card-header">
-                      <text class="food-name">{{item.name}}</text>
+                      <view class="food-name-wrap">
+                        <text class="food-name">{{item.name}}</text>
+                        <text class="custom-badge" wx:if="{{item.isCustom}}">自定义</text>
+                      </view>
                       <text class="food-status tried" wx:if="{{item.status === 'tried'}}">已排敏</text>
                       <text class="food-status like" wx:if="{{item.status === 'like'}}">喜欢</text>
                       <text class="food-status allergy" wx:if="{{item.status === 'allergy'}}">过敏<text wx:if="{{item.last_tried}}">（{{item.last_tried}}）</text></text>
@@ -39,6 +41,7 @@
     <block wx:if="{{bigGroup.length === 0}}">
       <view class="empty-tip">暂无食物</view>
     </block>
+    <view class="food-tip" wx:if="{{bigGroup.length > 0}}">长按自定义食物可编辑或删除</view>
     <view class="footer"></view>
   </scroll-view>
   <button class="add-button" bindtap="onAddFood">+ 新增食物</button>
@@ -46,11 +49,28 @@
   <tab-bar />
 </view>
 
-<!-- 新增食物弹窗 -->
+<!-- 操作菜单弹窗 -->
+<view class="modal-overlay" wx:if="{{showActionSheet}}" bindtap="onCloseActionSheet">
+  <view class="action-sheet" catchtap="stopPropagation">
+    <view class="action-sheet-title">{{actionFood}}</view>
+    <view class="action-sheet-btn" bindtap="onEditFood" wx:if="{{actionIsCustom}}">
+      <text class="action-icon">✏️</text>
+      <text>编辑食物</text>
+    </view>
+    <view class="action-sheet-btn danger" bindtap="onDeleteFood" wx:if="{{actionIsCustom}}">
+      <text class="action-icon">🗑️</text>
+      <text>删除食物</text>
+    </view>
+    <view class="action-sheet-tip" wx:if="{{!actionIsCustom}}">预设食物不可编辑或删除</view>
+    <view class="action-sheet-btn cancel" bindtap="onCloseActionSheet">取消</view>
+  </view>
+</view>
+
+<!-- 新增/编辑食物弹窗 -->
 <view class="modal-overlay" wx:if="{{showAddModal}}" bindtap="onCancelAdd">
   <view class="modal-content" catchtap="stopPropagation">
     <view class="modal-header">
-      <text class="modal-title">新增食物</text>
+      <text class="modal-title">{{isEditMode ? '编辑食物' : '新增食物'}}</text>
       <text class="modal-close" bindtap="onCancelAdd">×</text>
     </view>
     <view class="modal-body">
@@ -76,4 +96,4 @@
       <button class="btn-confirm" bindtap="onConfirmAdd" disabled="{{!newFoodName || selectedCategoryIndex === -1}}">确认</button>
     </view>
   </view>
-</view> 
+</view>

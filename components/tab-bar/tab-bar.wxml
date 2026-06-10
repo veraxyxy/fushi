@@ -5,7 +5,8 @@
   <view class="tab-item {{currentPage === '/pages/calendar/calendar' ? 'active' : ''}}" data-url="/pages/calendar/calendar" bindtap="onTab">
     <text class="tab-icon">排敏日历</text>
   </view>
-  <view class="tab-item tab-plus" bindtap="onPlus">
+  <!-- 记录按钮 - 简化结构 -->
+  <view class="tab-plus" bindtap="onPlus" hover-class="tab-plus-hover" hover-stay-time="100">
     <view class="plus-circle">
       <text class="plus-icon">记录</text>
     </view>

@@ -6,6 +6,9 @@
   align-items: center;
   justify-content: center;
   padding-top: 20rpx;
+  /* 防止页面上下移动 */
+  overflow: hidden;
+  position: relative;
 }
 .calendar-header.card-large {
   display: flex;
@@ -65,7 +68,18 @@
   background: #fff;
   box-shadow: 0 8rpx 32rpx #e0e0e0aa;
   min-height: 600rpx;
+  /* 添加触摸滑动相关样式 */
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-x;
+  transition: transform 0.2s ease;
 }
+
+/* 添加滑动提示样式 */
+.calendar-body.card-large:active {
+  transform: scale(0.98);
+}
+
 .calendar-week-row {
   display: flex;
   flex-direction: row;
@@ -201,9 +215,6 @@
   color: #DFFD49;
   font-size: 22rpx;
   margin-left: 2rpx;
-}
-.tab-bar-space {
-  height: 120rpx;
 }
 .cell-plus.gray {
   color: #bbb;
@@ -362,45 +373,7 @@
   justify-content: center;
   width: 100%;
   margin-bottom: 32rpx;
-}
-
-.calendar-side-arrow {
-  width: 80rpx !important;
-  height: 80rpx !important;
-  border-radius: 50% !important;
-  background: #fff !important;
-  border: 2rpx solid #eee !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-shadow: 0 4rpx 16rpx #e0e0e0aa !important;
-  margin: 0 20rpx !important;
-  transition: all 0.2s ease !important;
-  padding: 0 !important;
-  line-height: 1 !important;
-}
-
-.calendar-side-arrow:active {
-  background: #DFFD49 !important;
-  border-color: #DFFD49 !important;
-  transform: scale(0.95) !important;
-}
-
-.calendar-side-arrow.left {
-  margin-right: 16rpx !important;
-}
-
-.calendar-side-arrow.right {
-  margin-left: 16rpx !important;
-}
-
-.arrow-text {
-  font-size: 36rpx !important;
-  font-weight: 700 !important;
-  color: #666 !important;
-  line-height: 1 !important;
-}
-
-.calendar-side-arrow:active .arrow-text {
-  color: #222 !important;
+  /* 防止触摸滑动时的页面抖动 */
+  overflow: hidden;
+  touch-action: pan-x;
 } 

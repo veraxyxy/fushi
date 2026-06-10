@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding-bottom: 120rpx;
+  padding-bottom: 8rpx;
 }
 .category-tabs {
   display: flex;
@@ -35,8 +35,9 @@
   color: #666;
 }
 .food-list {
-  height: calc(100vh - 280rpx);
-  padding: 0;
+  height: calc(100vh - 240rpx);
+  /* 预留底部空间，避免最后一组被底部导航遮挡 */
+  padding: 0 0 calc(140rpx + env(safe-area-inset-bottom)) 0;
   overflow-y: scroll;
   scrollbar-width: thin;
   scrollbar-color: #ccc #f5f5f5;
@@ -119,7 +120,8 @@
   background: #ff6b9d;
 }
 .footer {
-  height: 80rpx;
+  /* 兜底留白，配合上面的 padding 确保可见 */
+  height: calc(140rpx + env(safe-area-inset-bottom));
 }
 .add-button {
   position: fixed;
@@ -139,9 +141,6 @@
   color: #bbb;
   font-size: 30rpx;
   margin: 80rpx 0 40rpx 0;
-}
-.tab-bar-space {
-  height: 120rpx;
 }
 /* 移除原来的卡片样式，使用新的分割线布局
 .big-card {
@@ -335,4 +334,77 @@
 .btn-confirm:disabled {
   background: #f0f0f0;
   color: #bbb;
+}
+
+/* 自定义食物标识 */
+.food-name-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+.custom-badge {
+  font-size: 18rpx;
+  color: #999;
+  background: #f0f0f0;
+  border-radius: 8rpx;
+  padding: 0 8rpx;
+  margin-top: 4rpx;
+}
+
+/* 底部提示 */
+.food-tip {
+  text-align: center;
+  color: #bbb;
+  font-size: 24rpx;
+  margin: 24rpx 0 8rpx 0;
+  opacity: 0.7;
+}
+
+/* 操作菜单弹窗 */
+.action-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 32rpx 0 calc(32rpx + env(safe-area-inset-bottom)) 0;
+  z-index: 1001;
+}
+.action-sheet-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #222;
+  text-align: center;
+  padding: 0 32rpx 24rpx 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.action-sheet-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 28rpx 32rpx;
+  font-size: 32rpx;
+  color: #222;
+  text-align: center;
+}
+.action-sheet-btn.danger {
+  color: #ff4d4f;
+}
+.action-sheet-btn.cancel {
+  color: #999;
+  border-top: 1rpx solid #f0f0f0;
+  margin-top: 8rpx;
+}
+.action-icon {
+  font-size: 36rpx;
+}
+.action-sheet-tip {
+  text-align: center;
+  color: #bbb;
+  font-size: 28rpx;
+  padding: 28rpx 32rpx;
 } 

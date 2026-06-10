@@ -1,5 +1,5 @@
 <view class="container">
-  <view class="page-title">已尝试食物</view>
+  <view class="page-title">干饭记录</view>
   <view class="card card-large card-record">
     <scroll-view class="scroll-area" scroll-y style="height: calc(100vh - 420rpx);">
       <block wx:for="{{foodList}}" wx:key="name">
@@ -8,6 +8,7 @@
           <view class="btn-group-flex btn-group-center">
             <button class="btn-ios like {{foodReactions[item]==='喜欢' ? 'selected' : ''}}" data-reaction="喜欢" data-food="{{item}}" bindtap="onSetReaction">喜欢</button>
             <button class="btn-ios allergy {{foodReactions[item]==='过敏' ? 'selected' : ''}}" data-reaction="过敏" data-food="{{item}}" bindtap="onSetReaction">过敏</button>
+            <button class="btn-ios note {{foodNotes[item] ? 'selected' : ''}}" data-food="{{item}}" bindtap="onShowNoteModal">备注</button>
           </view>
           <view class="date-picker-row-flex">
             <picker mode="date" value="{{foodDates[item] || ''}}" data-food="{{item}}" bindchange="onDateChange">
@@ -17,11 +18,37 @@
         </view>
       </block>
     </scroll-view>
-    <view class="card-tip">建议过敏食物添加日期</view>
+    <view class="card-tip">记录每天吃的食物，建议过敏食物添加日期</view>
   </view>
   <view class="record-btn-row">
     <button class="btn-black record-btn" bindtap="onBack">返回</button>
     <button class="btn-primary record-btn" bindtap="onSave">保存</button>
   </view>
+  
+  <!-- 备注弹窗 -->
+  <view wx:if="{{showNoteModal}}" class="note-modal">
+    <view class="note-content">
+      <view class="note-header">
+        <text class="note-title">添加备注</text>
+        <text class="note-close" bindtap="onCancelNote">×</text>
+      </view>
+      <view class="note-form">
+        <text class="note-label">食物：{{currentNoteFood}}</text>
+        <textarea 
+          class="note-input" 
+          value="{{currentNoteText}}" 
+          bindinput="onNoteInput" 
+          placeholder="请输入备注内容..."
+          maxlength="200"
+        ></textarea>
+        <text class="note-count">{{currentNoteText.length}}/200</text>
+      </view>
+      <view class="note-actions">
+        <button class="note-cancel-btn" bindtap="onCancelNote">取消</button>
+        <button class="note-confirm-btn" bindtap="onConfirmNote">确认</button>
+      </view>
+    </view>
+  </view>
+  
   <tab-bar />
 </view> 
