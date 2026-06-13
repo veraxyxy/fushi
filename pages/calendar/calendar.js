@@ -148,33 +148,6 @@ function getFullPlanWithCustomFoods() {
   return generateFullPlanByCatSub(foodListByCatSub);
 }
 
-function getCurrentPlanFoods(calendarYear, calendarMonth) {
-  const today = new Date();
-  const triedFlag = getTriedFlag();
-  const { triedFoods, allergyMap } = getTriedFoodsAndAllergy();
-  let planFoods = [];
-  
-  // 动态生成包含自定义食物的完整计划
-  const fullPlan = getFullPlanWithCustomFoods();
-  
-  if (!triedFlag) {
-    for (let i = 0; i < 3; i++) {
-      planFoods.push({ food: '米粉', cat: '谷物', subcat: '' });
-    }
-    const smartPlan = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, calendarYear, calendarMonth);
-    planFoods = planFoods.concat(smartPlan);
-  } else {
-    planFoods = generateSmartPlan(fullPlan, triedFlag, triedFoods, allergyMap, today, calendarYear, calendarMonth);
-  }
-  return planFoods;
-}
-
-module.exports = {
-  getCurrentPlanFoods,
-  getFullPlanWithCustomFoods,
-  // ...如有其它需要导出的函数可补充...
-};
-
 function getTriedFlag() {
   // 用户是否在tried页选择了“是”
   return wx.getStorageSync('triedFlag') === true;
